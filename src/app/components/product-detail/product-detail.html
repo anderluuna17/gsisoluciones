@@ -11,9 +11,27 @@
 
     <div class="detail-layout">
       <section class="detail-card" aria-labelledby="product-title">
-        <div class="detail-media">
-          <span class="detail-badge">Soluciones digitales</span>
-          <img [src]="product.image" [alt]="product.name" />
+        <div class="detail-visual">
+          <div class="detail-media">
+            <span class="detail-badge">Soluciones digitales</span>
+            <img [src]="productImages[selectedImageIndex()]" [alt]="product.name" />
+          </div>
+          @if (productImages.length > 1) {
+            <div class="image-gallery" aria-label="Imágenes del producto">
+              @for (image of productImages; track image; let index = $index) {
+                <button
+                  type="button"
+                  class="image-thumbnail"
+                  [class.image-thumbnail--selected]="selectedImageIndex() === index"
+                  [attr.aria-label]="'Ver imagen ' + (index + 1) + ' de ' + productImages.length"
+                  [attr.aria-pressed]="selectedImageIndex() === index"
+                  (click)="selectImage(index)"
+                >
+                  <img [src]="image" [alt]="product.name + ' imagen ' + (index + 1)" />
+                </button>
+              }
+            </div>
+          }
         </div>
 
         <div class="detail-copy">

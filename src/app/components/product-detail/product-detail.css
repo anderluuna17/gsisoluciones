@@ -38,6 +38,10 @@
   padding: clamp(1.25rem, 3vw, 2.5rem);
 }
 
+.detail-visual {
+  min-width: 0;
+}
+
 .detail-media {
   align-items: center;
   background: #f8fafc;
@@ -53,6 +57,40 @@
   max-width: 100%;
   object-fit: contain;
   padding: 1.25rem;
+  width: 100%;
+}
+
+.image-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.image-thumbnail {
+  background: #f8fafc;
+  border: 2px solid #edf2f7;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  height: 72px;
+  padding: 0.25rem;
+  width: 72px;
+}
+
+.image-thumbnail:hover,
+.image-thumbnail:focus-visible,
+.image-thumbnail--selected {
+  border-color: #0066cc;
+}
+
+.image-thumbnail:focus-visible {
+  outline: 3px solid rgba(0, 102, 204, 0.25);
+  outline-offset: 2px;
+}
+
+.image-thumbnail img {
+  height: 100%;
+  object-fit: contain;
   width: 100%;
 }
 

@@ -32,9 +32,10 @@ export class ProductDetail {
         name: 'Facturación Electrónica',
         description: 'Control de inventario, facturación CFDI 4.0 y caja.',
         price: 929,
-        image: '/images/sistema-factura.png',
+        image: '/images/logo-facturacion.jpeg',
+        images: ['/images/logo-facturacion.jpeg', '/images/portada-factura.jpeg'],
       },
-      manufacturer: 'GSI Soluciones Integrales',
+      manufacturer: 'GSI Soluciones En Sistemas',
       description: 'Administra tu operación con una solución para gestionar clientes y productos, emitir comprobantes fiscales y consultar la información de tu negocio.',
       features: [
         'Gestión de clientes y productos',
@@ -52,9 +53,10 @@ export class ProductDetail {
         name: 'SIR POS: Software para Restaurante (Versión Escritorio)',
         description: 'Sistema de punto de ventas para hostelería.',
         price: 2800,
-        image: '/images/SIR-POS-Desktop.png',
+        image: '/images/logo-sirpos-escritorio.jpeg',
+        images: ['/images/logo-sirpos-escritorio.jpeg', '/images/portada-sirpos-escritorio.jpeg'],
       },
-      manufacturer: 'GSI Soluciones Integrales',
+      manufacturer: 'GSI Soluciones En Sistemas',
       description: 'Es un sistema práctico y fácil de utilizar para el control de su negocio, con modos Fast-food o tradicional con mesas.',
       features: [
         'Inventarios de insumos y productos terminados',
@@ -85,11 +87,12 @@ export class ProductDetail {
         name: 'SIR POS: Software para Restaurante (Versión Móvil)',
         description: 'Sistema móvil de punto de ventas para hostelería.',
         price: 3550,
-        image: '/images/SIR-POS-Movil.png',
+        image: '/images/logo-sirpos-movil.jpeg',
+        images: ['/images/logo-sirpos-movil.jpeg', '/images/portada-sirpos-movil.jpeg'],
         badge: 'Popular',
         featured: true,
       },
-      manufacturer: 'GSI Soluciones Integrales',
+      manufacturer: 'GSI Soluciones En Sistemas',
       description: 'Es un sistema práctico y fácil de utilizar para el control de su negocio, con operación desde tabletas de 7 y 10 pulgadas.',
       features: [
         'Inventarios de insumos y productos terminados',
@@ -122,9 +125,10 @@ export class ProductDetail {
         name: 'Emisor de Recibos de Nómina',
         description: 'Emisión práctica de recibos de nómina con timbrado fiscal.',
         price: 799,
-        image: '/images/nomina.png',
+        image: '/images/logo-nomina.jpeg',
+        images: ['/images/logo-nomina.jpeg','/images/portada-nomina.jpeg'],
       },
-      manufacturer: 'GSI Soluciones Integrales',
+      manufacturer: 'GSI Soluciones En Sistemas',
       description: 'Un sistema práctico para emitir recibos de nómina de los empleados con las últimas actualizaciones de la versión SAT. No requiere pago de anualidad: solo pagas por los timbres consumidos. Las actualizaciones son gratuitas.',
       features: [
         'Manejo de diferentes contribuyentes al mismo tiempo',
@@ -148,9 +152,10 @@ export class ProductDetail {
         name: 'Software Pediátrico',
         description: 'Software profesional para el control de expediente clínico.',
         price: 2599,
-        image: '/images/pediatria.png',
+        image: '/images/logo-pediatrico.jpeg',
+        images: ['/images/logo-pediatrico.jpeg', '/images/portada-pediatria.jpeg'],
       },
-      manufacturer: 'GSI Soluciones Integrales',
+      manufacturer: 'GSI Soluciones En Sistemas',
       description: 'Software profesional para administrar expedientes clínicos, pacientes, médicos y la operación de clínicas o consultorios.',
       features: [
         'Grupo sanguíneo para referencia del paciente',
@@ -175,7 +180,8 @@ export class ProductDetail {
         name: 'ADMIN PDV Software de Punto de Venta',
         description: 'Sistema de punto de venta adaptable para pequeños y grandes comercios.',
         price: 1890,
-        image: '/images/ADMIN-PDV.png',
+        image: '/images/logo-admin.jpeg',
+        images: ['/images/logo-admin.jpeg', "/images/portada-admin.jpeg"],
       },
       manufacturer: 'GSI Soluciones Integrales',
       description: 'Sistema práctico y fácil de utilizar para el control de pequeños y grandes comercios. Es totalmente adaptable y se instala en plataforma Windows.',
@@ -204,6 +210,8 @@ export class ProductDetail {
   readonly product = this.detail.product;
   readonly features = this.detail.features;
   readonly additionalServices = this.detail.additionalServices;
+  readonly productImages = this.product.images?.length ? this.product.images : [this.product.image];
+  readonly selectedImageIndex = signal(0);
   readonly cartMessage = signal('');
   private messageTimer?: ReturnType<typeof setTimeout>;
 
@@ -214,5 +222,11 @@ export class ProductDetail {
       clearTimeout(this.messageTimer);
     }
     this.messageTimer = setTimeout(() => this.cartMessage.set(''), 3500);
+  }
+
+  selectImage(index: number): void {
+    if (index >= 0 && index < this.productImages.length) {
+      this.selectedImageIndex.set(index);
+    }
   }
 }

@@ -11,6 +11,7 @@ export interface Product {
   description: string;
   price: number;
   image: string;
+  images?: string[];
   badge?: string;
   featured?: boolean;
 }
@@ -38,13 +39,13 @@ export class ProductsCatalog {
       tag: 'Soluciones Digitales',
       name: 'Software',
       products: [
-        { id: '1', sku: 'SFT-01', name: 'Facturación Electrónica', description: 'Control de inventario, facturación CFDI 4.0 y caja.', price: 929.00, image: '/images/sistema-factura.png', },
-        { id: '2', sku: 'SFT-02', name: 'SIR POS: Software para Restaurante (Versión Escritorio)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 2800, image: '/images/SIR-POS-Desktop.png'},
-        { id: '3', sku: 'SFT-03', name: 'SIR POS: Software para Restaurante (Versión Móvil)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 3550, image: '/images/SIR-POS-Movil.png', badge: 'Popular', featured: true  },
-        { id: '3', sku: 'SFT-03', name: 'Emisor de Recibos de Nómina', description: 'Realización de recibos de nómina con timbrado fiscal.', price: 799, image: '/images/nomina.png' },
-        { id: '4', sku: 'SFT-04', name: 'Software Pediatrico', description: 'Respaldos automatizados y monitoreo continuo.', price: 2599, image: '/images/pediatria.png' },
-        { id: '5', sku: 'SFT-05', name: 'ADMIN PDV Software de Punto de Venta', description: 'Respaldos automatizados y monitoreo continuo.', price: 1890, image: '/images/ADMIN-PDV.png' },
-        { id: '6', sku: 'SFT-06', name: 'Software de Punto de Venta para Cafeterías', description: 'Sistema intuitivo para la gestión de pedidos y atención al cliente.', price: 2000, image: '/images/cafeteria.jpeg' }
+        { id: '1', sku: 'SFT-01', name: 'Facturación Electrónica', description: 'Control de inventario, facturación CFDI 4.0 y caja.', price: 929.00, image: '/images/logo-facturacion.jpeg' },
+        { id: '2', sku: 'SFT-02', name: 'SIR POS: Software para Restaurante (Versión Escritorio)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 2800, image: '/images/logo-sirpos-escritorio.jpeg'},
+        { id: '3', sku: 'SFT-03', name: 'SIR POS: Software para Restaurante (Versión Móvil)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 3550, image: '/images/logo-sirpos-movil.jpeg', badge: 'Popular', featured: true },
+        { id: '4', sku: 'SFT-03', name: 'Emisor de Recibos de Nómina', description: 'Realización de recibos de nómina con timbrado fiscal.', price: 799, image: '/images/logo-nomina.jpeg' },
+        { id: '5', sku: 'SFT-04', name: 'Software Pediatrico', description: 'Respaldos automatizados y monitoreo continuo.', price: 2599, image: '/images/logo-pediatrico.jpeg' },
+        { id: '6', sku: 'SFT-05', name: 'ADMIN PDV Software de Punto de Venta', description: 'Respaldos automatizados y monitoreo continuo.', price: 1890, image: '/images/logo-admin.jpeg' },
+        { id: '6', sku: 'SFT-06', name: 'Software de Punto de Venta para Cafeterías', description: 'Sistema intuitivo para la gestión de pedidos y atención al cliente.', price: 2000, image: '/images/logo-cafeteria.jpeg' }
       ]
     },
     {
