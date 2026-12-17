@@ -281,3 +281,5 @@
     width: 100%;
   }
 }
+/* Deja espacio para el navbar fijo al saltar a /store#software, #paquetes, #perifericos */
+.category-block { scroll-margin-top: 110px; }

@@ -1,0 +1,1283 @@
+diff --git a/GUIA-CAMBIOS.md b/GUIA-CAMBIOS.md
+new file mode 100644
+index 0000000..e5af511
+--- /dev/null
++++ b/GUIA-CAMBIOS.md
+@@ -0,0 +1,14 @@
++# Guía rápida: dónde cambiar las cosas
++
++| Quiero cambiar… | Archivo | Qué editar |
++|---|---|---|
++| Número de WhatsApp, mensaje inicial, correo o canal de YouTube | `src/app/site-config.ts` | `WHATSAPP_NUMBER` (solo dígitos, con 52 al inicio), `WHATSAPP_MESSAGE`, `CONTACT_EMAIL`, `YOUTUBE_CHANNEL`. Se actualiza solo en Soporte y ayuda y en Contacto. |
++| Agregar, quitar o renombrar un video tutorial | `src/app/components/soporte-ayuda/soporte-ayuda.ts` | En `products`, dentro de `videos` del producto: `{ title: 'Nombre del video', youtubeId: 'ID' }`. El ID es lo que va después de `youtu.be/` o de `watch?v=`. |
++| Dar tutoriales a Nómina o Pediátrico | mismo archivo | Llena su lista `videos: []`. La tarjeta cambia sola de "Tutoriales próximamente" a "Ver tutoriales (N)" y aparece su pestaña. |
++| Textos de las tarjetas de Soporte (descripción y 3 temas) | mismo archivo | `description` y `topics` de cada producto. |
++| Preguntas frecuentes | mismo archivo | `faqs`: escribe la respuesta en `answer`. |
++| Productos del menú desplegable de Tienda | `src/app/components/navbar/navbar.ts` | `storeMenu`: cada producto tiene `label` (texto) y `link` (página). Para mandar a una sección de la tienda usa `link: '/store'` con `fragment: 'software'`, `'perifericos'` o `'paquetes'`. |
++| Enlaces del navbar y botón amarillo "Ver tienda" | `src/app/components/navbar/navbar.html` | |
++| Colores y tamaños del navbar, menú de celular | `src/app/components/navbar/navbar.css` | El menú hamburguesa aparece en pantallas de 960 px o menos. |
++| Productos y precios de la tienda | `src/app/components/products-catalog/products-catalog.ts` | `categories`. |
++| Página de detalle de cada software | `src/app/components/product-detail/product-detail.ts` | `details`, por slug (`facturacion-electronica`, `nomina`, …). |
+diff --git a/src/app/app.config.ts b/src/app/app.config.ts
+index cb1270e..be8bb01 100644
+--- a/src/app/app.config.ts
++++ b/src/app/app.config.ts
+@@ -1,11 +1,14 @@
+ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+-import { provideRouter } from '@angular/router';
++import { provideRouter, withInMemoryScrolling } from '@angular/router';
+ 
+ import { routes } from './app.routes';
+ 
+ export const appConfig: ApplicationConfig = {
+   providers: [
+     provideBrowserGlobalErrorListeners(),
+-    provideRouter(routes)
++    provideRouter(
++      routes,
++      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })
++    )
+   ]
+ };
+diff --git a/src/app/app.ts b/src/app/app.ts
+index a44f02d..d1dbcab 100644
+--- a/src/app/app.ts
++++ b/src/app/app.ts
+@@ -1,4 +1,5 @@
+-import { Component, signal } from '@angular/core';
++import { Component, inject, signal } from '@angular/core';
++import { ViewportScroller } from '@angular/common';
+ import { RouterOutlet } from '@angular/router';
+ import { Navbar } from './components/navbar/navbar';
+ import { ContactSection } from './components/contact-section/contact-section';
+@@ -11,4 +12,9 @@ import { ContactSection } from './components/contact-section/contact-section';
+ })
+ export class App {
+   protected readonly title = signal('gsisoluciones');
++
++  constructor() {
++    // Deja espacio para el navbar fijo al saltar a una sección (ej. /store#paquetes)
++    inject(ViewportScroller).setOffset([0, 110]);
++  }
+ }
+diff --git a/src/app/components/carrito-shop/carrito-shop.html b/src/app/components/carrito-shop/carrito-shop.html
+index eae5880..1cb8519 100644
+--- a/src/app/components/carrito-shop/carrito-shop.html
++++ b/src/app/components/carrito-shop/carrito-shop.html
+@@ -1,6 +1,6 @@
+ <main class="checkout-page">
+ 	<div class="checkout-shell">
+-		<header class="checkout-heading"><span class="eyebrow">GSI Soluciones</span><h1>Proceso de compra</h1><p>Completa los datos para recibir tu solución lista para trabajar.</p></header>
++		<header class="checkout-heading"><span class="eyebrow">GSI Soluciones En Sistemas</span><h1>Proceso de compra</h1><p>Completa los datos para recibir tu solución lista para trabajar.</p></header>
+ 		<nav class="progress-bar" aria-label="Progreso de compra">
+ 			@for (step of [1, 2, 3, 4]; track step) {
+ 				<div class="progress-step" [class.is-active]="currentStep() >= step" [class.is-current]="currentStep() === step"><span>{{ step }}</span><strong>{{ step === 1 ? 'Selección' : step === 2 ? 'Datos de facturación' : step === 3 ? 'Pago' : 'Finalización' }}</strong></div>
+diff --git a/src/app/components/contact-section/contact-section.css b/src/app/components/contact-section/contact-section.css
+index b3318cd..46e5a73 100644
+--- a/src/app/components/contact-section/contact-section.css
++++ b/src/app/components/contact-section/contact-section.css
+@@ -141,4 +141,5 @@
+   text-align: center;
+   padding: 1.2rem;
+   font-size: 0.85rem;
+-}
+\ No newline at end of file
++}#contacto { scroll-margin-top: 100px; }
++.info-item a { color: inherit; text-decoration: none; } .info-item a:hover { text-decoration: underline; }
+diff --git a/src/app/components/contact-section/contact-section.html b/src/app/components/contact-section/contact-section.html
+index 6069a1d..fc04067 100644
+--- a/src/app/components/contact-section/contact-section.html
++++ b/src/app/components/contact-section/contact-section.html
+@@ -13,11 +13,11 @@
+         </div>
+         <div class="info-item">
+           <span class="icon"></span>
+-          <span>+52 272 134 8773</span>
++          <a [href]="whatsappUrl" target="_blank" rel="noopener">+52 272 134 8773 (WhatsApp)</a>
+         </div>
+         <div class="info-item">
+           <span class="icon"></span>
+-          <span>ventas&#64;gsisoluciones.com</span>
++          <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
+         </div>
+       </div>
+ 
+@@ -46,5 +46,5 @@
+ 
+ <!-- Footer de créditos -->
+ <footer class="footer-bar">
+-  <p>GSI Soluciones Integral - Todos los Derechos reservados.</p>
++  <p>GSI Soluciones En Sistemas - Todos los Derechos reservados.</p>
+ </footer>
+\ No newline at end of file
+diff --git a/src/app/components/contact-section/contact-section.ts b/src/app/components/contact-section/contact-section.ts
+index 62ffc68..a74f6a3 100644
+--- a/src/app/components/contact-section/contact-section.ts
++++ b/src/app/components/contact-section/contact-section.ts
+@@ -1,4 +1,5 @@
+ import { Component } from '@angular/core';
++import { CONTACT_EMAIL, WHATSAPP_URL } from '../../site-config';
+ 
+ @Component({
+   selector: 'app-contact-section',
+@@ -6,4 +7,7 @@ import { Component } from '@angular/core';
+   templateUrl: './contact-section.html',
+   styleUrl: './contact-section.css',
+ })
+-export class ContactSection {}
++export class ContactSection {
++  readonly whatsappUrl = WHATSAPP_URL;
++  readonly contactEmail = CONTACT_EMAIL;
++}
+diff --git a/src/app/components/navbar/navbar.css b/src/app/components/navbar/navbar.css
+index 6592853..78dd84a 100644
+--- a/src/app/components/navbar/navbar.css
++++ b/src/app/components/navbar/navbar.css
+@@ -7,10 +7,10 @@
+ }
+ 
+ .navbar {
+-  position: relative; /* Clave para posicionar el dropdown justo debajo */
++  position: relative; /* El mega menú se posiciona justo debajo */
+   display: flex;
+-  justify-content: space-between;
+   align-items: center;
++  gap: 2rem;
+   background-color: #ffffff;
+   color: #000000;
+   padding: 0.85rem 3rem;
+@@ -18,19 +18,14 @@
+   border-bottom: 1px solid #eaeaea;
+ }
+ 
+-.nav-left, .nav-right {
+-  display: flex;
+-  align-items: center;
+-  gap: 1.25rem;
+-}
+-
+-/* Marca y Logo */
++/* ===== Marca y logo ===== */
+ .brand-logo {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   text-decoration: none;
+   color: #0e0000;
++  flex-shrink: 0;
+ }
+ 
+ .brand-text {
+@@ -46,11 +41,12 @@
+   object-fit: contain;
+ }
+ 
+-/* Enlaces de navegación */
++/* ===== Enlaces ===== */
+ .nav-links {
+   display: flex;
+   align-items: center;
+   gap: 1.5rem;
++  flex: 1;
+ }
+ 
+ .nav-item {
+@@ -58,91 +54,164 @@
+   text-decoration: none;
+   font-size: 0.9rem;
+   font-weight: 500;
+-  transition: opacity 0.2s ease, color 0.2s ease;
++  padding: 0.5rem 0;
++  position: relative;
++  transition: color 0.2s ease;
+   cursor: pointer;
+ }
+ 
+ .nav-item:hover {
+-  opacity: 0.75;
+-}
+-
+-/* Estilo del botón interactivo de Tienda */
+-.nav-btn-tab {
+-  background: transparent;
+-  border: none;
+-  font-family: inherit;
+-  font-size: 0.9rem;
+-  font-weight: 500;
+-  color: #000000;
+-  padding: 0.5rem 0;
+-  position: relative;
+-  display: inline-flex;
+-  align-items: center;
++  color: #0071c5;
+ }
+ 
+-/* Línea azul inferior estilo Intel al estar activo */
+-.nav-btn-tab.active {
++/* Página actual: texto azul y línea inferior */
++.nav-item--active {
+   color: #0071c5;
+   font-weight: 600;
+ }
+ 
+-.nav-btn-tab.active::after {
++.nav-item--active::after {
+   content: '';
+   position: absolute;
+-  bottom: -15px; /* Alineado exactamente al borde inferior del navbar */
++  bottom: -2px;
+   left: 0;
+   width: 100%;
+   height: 3px;
+   background-color: #0071c5;
+-  border-radius: 2px 2px 0 0;
++  border-radius: 2px;
+ }
+ 
+-/* Botón redondeado estilo Uber */
+-.btn-signup {
+-  background-color: #000000;
+-  color: #ffffff;
+-  border: none;
+-  border-radius: 9999px;
+-  padding: 0.55rem 1.1rem;
++/* Tienda + flecha del mega menú */
++.store-entry {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.15rem;
++}
++
++.store-caret {
++  background: transparent;
++  border: 0;
++  color: #475569;
++  cursor: pointer;
++  font-size: 0.85rem;
++  padding: 0.5rem 0.25rem;
++  transition: transform 0.2s ease, color 0.2s ease;
++}
++
++.store-caret:hover,
++.store-caret--open {
++  color: #0071c5;
++}
++
++.store-caret--open {
++  transform: rotate(180deg);
++}
++
++/* ===== Lado derecho: carrito y botón ===== */
++.nav-right {
++  display: flex;
++  align-items: center;
++  gap: 1rem;
++  flex-shrink: 0;
++}
++
++.cart-link {
++  position: relative;
++  display: inline-flex;
++  align-items: center;
++  gap: 0.4rem;
++  color: #000000;
+   font-size: 0.9rem;
+-  font-weight: 600;
++  font-weight: 500;
++  text-decoration: none;
++  padding: 0.5rem 0.75rem;
++  border-radius: 999px;
++  transition: background-color 0.2s ease;
++}
++
++.cart-link:hover {
++  background-color: #e0f2fe;
++}
++
++.cart-badge {
++  background-color: #0071c5;
++  border-radius: 999px;
++  color: #ffffff;
++  font-size: 0.72rem;
++  font-weight: 700;
++  line-height: 1;
++  min-width: 1.25rem;
++  padding: 0.25rem 0.4rem;
++  text-align: center;
++}
++
++/* Botón principal amarillo de la marca */
++.btn-store {
++  background-color: #ffc107;
++  border-radius: 999px;
++  color: #111827;
++  font-size: 0.88rem;
++  font-weight: 700;
++  padding: 0.65rem 1.25rem;
++  text-decoration: none;
++  transition: background-color 0.2s ease, transform 0.15s ease;
++  white-space: nowrap;
++}
++
++.btn-store:hover {
++  background-color: #ffcd38;
++  transform: translateY(-1px);
++}
++
++/* Botón hamburguesa: oculto en escritorio */
++.menu-toggle {
++  display: none;
++  background: transparent;
++  border: 0;
+   cursor: pointer;
+-  transition: opacity 0.2s ease;
++  flex-direction: column;
++  gap: 5px;
++  padding: 0.5rem;
+ }
+ 
+-.btn-signup:hover {
+-  opacity: 0.85;
++.menu-toggle span {
++  background-color: #111827;
++  border-radius: 2px;
++  display: block;
++  height: 2px;
++  width: 24px;
+ }
+ 
+-/* --- MEGA MENÚ DESPLEGABLE --- */
++/* ===== Mega menú de la tienda ===== */
+ .intel-dropdown {
+   position: absolute;
+   top: 100%;
+   left: 0;
+   width: 100%;
+-  background-color: #f8fafc; /* Fondo grisáceo muy suave para contrastar con el navbar */
++  background-color: #f8fafc;
+   border-bottom: 1px solid #e2e8f0;
+   box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+-  padding: 2.5rem 4rem 3rem;
++  padding: 2rem 4rem 2.5rem;
+   box-sizing: border-box;
+   animation: dropdownSlide 0.22s ease-out;
+ }
+ 
+ .dropdown-subheader {
+-  display: flex;
+-  align-items: center;
+-  justify-content: space-between; /* Empuja 'Productos' a la izquierda y el carrito al extremo derecho */
+-  width: 100%;
+-  margin-bottom: 2rem;            /* Separa el encabezado de las columnas de abajo */
++  margin-bottom: 1.75rem;
+ }
+ 
+ .subheader-tag {
+   background-color: #e0f2fe;
+   color: #0284c7;
+-  padding: 0.35rem 0.85rem;
++  padding: 0.45rem 0.95rem;
+   border-radius: 4px;
+   font-size: 0.85rem;
+-  font-weight: 600;
++  font-weight: 700;
++  text-decoration: none;
++}
++
++.subheader-tag:hover {
++  background-color: #bae6fd;
+ }
+ 
+ .dropdown-grid {
+@@ -152,16 +221,18 @@
+   max-width: 1200px;
+ }
+ 
+-.category-block {
+-  margin-bottom: 2rem;
+-}
+-
+ .category-title {
+   color: #0f172a;
++  display: inline-block;
+   font-size: 1rem;
+   font-weight: 700;
+   margin: 0 0 1rem 0;
+   letter-spacing: -0.01em;
++  text-decoration: none;
++}
++
++.category-title.clickable:hover {
++  color: #0071c5;
+ }
+ 
+ .item-list {
+@@ -187,50 +258,66 @@
+   transform: translateX(4px);
+ }
+ 
+-/* Animación de apertura hacia abajo */
+ @keyframes dropdownSlide {
+-  from {
+-    opacity: 0;
+-    transform: translateY(-8px);
+-  }
+-  to {
+-    opacity: 1;
+-    transform: translateY(0);
+-  }
++  from { opacity: 0; transform: translateY(-8px); }
++  to { opacity: 1; transform: translateY(0); }
+ }
+ 
+-
+-.category-title.clickable {
+-  cursor: pointer;
+-  display: inline-block;
+-  user-select: none;
+-  transition: color 0.15s ease, transform 0.1s ease;
++/* ===== Pantallas medianas ===== */
++@media (max-width: 1200px) {
++  .navbar { padding: 0.75rem 1.5rem; gap: 1.25rem; }
++  .brand-text { font-size: 1.15rem; }
++  .logo-img { height: 54px; }
++  .nav-links { gap: 1.1rem; }
++  .cart-label { display: none; }
+ }
+ 
+-/* Efecto al pasar el mouse */
+-.category-title.clickable:hover {
+-  color: #0071c5; /* Azul corporativo */
+-}
++/* ===== Celular / tablet: menú hamburguesa ===== */
++@media (max-width: 960px) {
++  .navbar { flex-wrap: wrap; gap: 0.75rem; padding: 0.6rem 1rem; }
++  .brand-logo { flex: 1; min-width: 0; }
++  .brand-text { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++  .logo-img { height: 44px; }
++  .menu-toggle { display: flex; order: 3; }
++  .nav-right { order: 2; gap: 0.5rem; }
++  .btn-store { padding: 0.5rem 0.9rem; font-size: 0.8rem; }
+ 
+-/* Efecto de click/presionado */
+-.category-title.clickable:active {
+-  transform: scale(0.97);
+-}
++  .nav-links {
++    display: none;
++    order: 4;
++    flex-basis: 100%;
++    flex-direction: column;
++    align-items: stretch;
++    gap: 0;
++    border-top: 1px solid #eaeaea;
++    padding-top: 0.25rem;
++  }
+ 
++  .nav-links--open { display: flex; }
+ 
+-.icono-carrito {
+-  background-color: #e0f2fe;
+-  color: #000000;
+-  padding: 0.35rem 0.85rem;
+-  border-radius: 4px;
+-  font-size: 0.85rem;
+-  text-decoration: none;
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  transition: background-color 0.2s ease;
++  .nav-links .nav-item,
++  .store-entry { border-bottom: 1px solid #f1f5f9; padding: 0.85rem 0.25rem; }
++  .store-entry { justify-content: space-between; }
++  .store-entry .nav-item { border: 0; padding: 0; }
++  .store-caret { font-size: 1.1rem; padding: 0 0.5rem; }
++  .nav-item--active::after { display: none; }
++
++  .intel-dropdown {
++    position: static;
++    order: 5;
++    flex-basis: 100%;
++    box-shadow: none;
++    border: 0;
++    border-radius: 8px;
++    padding: 1.25rem;
++    max-height: 60vh;
++    overflow-y: auto;
++  }
++
++  .dropdown-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+ }
+ 
+-.icono-carrito:hover {
+-  background-color: #bae6fd;
+-}
+\ No newline at end of file
++@media (max-width: 480px) {
++  .brand-text { display: none; }
++  .btn-store { display: none; }
++}
+diff --git a/src/app/components/navbar/navbar.html b/src/app/components/navbar/navbar.html
+index d60d4c2..0c7cf75 100644
+--- a/src/app/components/navbar/navbar.html
++++ b/src/app/components/navbar/navbar.html
+@@ -1,87 +1,62 @@
+ <header class="navbar">
+-  <!-- Lado Izquierdo: Marca / Logo + Enlaces principales -->
+-  <div class="nav-left">
+-    <a href="#" class="brand-logo">
+-      <img src="/images/logoGSI.png" alt="Logo de GSI Soluciones" class="logo-img" />
+-      <span class="brand-text">GSI Soluciones en Sistemas</span>
+-    </a>
+-
+-    <nav class="nav-links">
+-      <a href="#inicio" class="nav-item">Inicio</a>
+-      <a routerLink="/quienes-somos" class="nav-item">Quiénes somos</a>
+-      <a routerLink="/soporte-ayuda" class="nav-item">Soporte y ayuda</a>
+-
+-      <!-- Botón interactivo de Tienda con clase activa -->
+-      <button type="button" class="nav-item nav-btn-tab" [class.active]="isStoreOpen()" (click)="toggleStoreMenu()">
+-        Tienda
+-      </button>
++  <!-- Marca / Logo -->
++  <a routerLink="/" class="brand-logo" (click)="closeAll()">
++    <img src="/images/logoGSI.png" alt="Logo de GSI Soluciones En Sistemas" class="logo-img" />
++    <span class="brand-text">GSI Soluciones En Sistemas</span>
++  </a>
++
++  <!-- Botón hamburguesa (solo celular) -->
++  <button type="button" class="menu-toggle" [attr.aria-expanded]="isMobileOpen()" aria-controls="menu-principal"
++    aria-label="Abrir menú" (click)="toggleMobileMenu()">
++    <span></span><span></span><span></span>
++  </button>
++
++  <nav id="menu-principal" class="nav-links" [class.nav-links--open]="isMobileOpen()">
++    <a routerLink="/" class="nav-item" routerLinkActive="nav-item--active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
++    <a routerLink="/quienes-somos" class="nav-item" routerLinkActive="nav-item--active">Quiénes somos</a>
++
++    <!-- Tienda: clic = ir a la tienda; pasar el mouse o la flecha = ver categorías -->
++    <div class="store-entry" (mouseenter)="openStoreMenu()" (mouseleave)="scheduleCloseStoreMenu()">
++      <a routerLink="/store" class="nav-item" routerLinkActive="nav-item--active">Tienda</a>
++      <button type="button" class="store-caret" [class.store-caret--open]="isStoreOpen()"
++        [attr.aria-expanded]="isStoreOpen()" aria-label="Ver categorías de la tienda" (click)="toggleStoreMenu()">▾</button>
++    </div>
+ 
+-      <a href="#contacto" class="nav-item">Contacto</a>
+-    </nav>
+-  </div>
++    <a routerLink="/soporte-ayuda" class="nav-item" routerLinkActive="nav-item--active">Soporte y ayuda</a>
++    <a href="#contacto" class="nav-item" (click)="goToContact($event)">Contacto</a>
++  </nav>
+ 
+-  <!-- Lado Derecho: Utilidades + Botón de acción 
++  <!-- Lado derecho: carrito + botón principal -->
+   <div class="nav-right">
+-    <a href="#" class="nav-item nav-utility">🌐 ES</a>
+-    <a href="#" class="nav-item nav-utility">Ayuda</a>
+-    <a href="#" class="nav-item">Iniciar sesión</a>
+-    <button class="btn-signup">Regístrate</button>
++    <a routerLink="/carrito-shop" class="cart-link" aria-label="Ver carrito">
++      <span aria-hidden="true">🛒</span>
++      <span class="cart-label">Carrito</span>
++      @if (cartCount() > 0) {
++        <span class="cart-badge">{{ cartCount() }}</span>
++      }
++    </a>
++    <a routerLink="/store" class="btn-store">Ver tienda</a>
+   </div>
+-  -->
+ 
+-  <!-- MEGA MENÚ DESPLEGABLE ESTILO INTEL -->
++  <!-- MEGA MENÚ DE LA TIENDA -->
+   @if (isStoreOpen()) {
+-  <div class="intel-dropdown">
++  <div class="intel-dropdown" (mouseenter)="openStoreMenu()" (mouseleave)="scheduleCloseStoreMenu()">
+     <div class="dropdown-subheader">
+-      <a class="subheader-tag" routerLink="/store" (click)="closeStoreMenu()">Productos</a>
+-      <a class="icono-carrito" routerLink="/carrito-shop" (click)="closeStoreMenu()">🛒 (0)</a>
+-      
++      <a class="subheader-tag" routerLink="/store">Ver toda la tienda →</a>
+     </div>
+ 
+     <div class="dropdown-grid">
+-      <!-- Columna 1: SOFTWARE -->
+-      <div class="grid-column">
+-        <div class="category-block">
+-          <a href="#software" class="category-title clickable" (click)="closeStoreMenu()">Software</a>
+-          <ul class="item-list">
+-            <li><a href="#" (click)="closeStoreMenu()">Software Facturación Electrónica</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Software Integral para Restaurantes (Versión Escritorio)</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Software Integral para Restaurantes (Versión Móvil)</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Software Emisión de Recibos de Nómina</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Software Pediátrico Expediente Clínico E Impresión de Receta</a>
+-            </li>
+-            <li><a href="#" (click)="closeStoreMenu()">Software Punto de Venta para Negocios</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Software Punto de Venta para Cafeterías</a></li>
+-          </ul>
+-        </div>
+-      </div>
+-
+-      <!-- Columna 2: PERIFÉRICOS -->
+-      <div class="grid-column">
+-        <div class="category-block">
+-          <a href="#perifericos" class="category-title clickable" (click)="closeStoreMenu()">Periféricos</a>
+-          <ul class="item-list">
+-            <li><a href="#" (click)="closeStoreMenu()">Lector de Códigos de Barras</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Cajón de Dinero</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Mini Printer 58MM</a></li>
+-            <li><a href="#" (click)="closeStoreMenu()">Mini Printer 80MM</a></li>
+-          </ul>
+-        </div>
+-      </div>
+-
+-      <!-- Columna 3: Consumibles -->
++      @for (column of storeMenu; track column.title.label) {
+       <div class="category-block">
+-        <!-- Bloque Paquetes-->
+-        <a href="#paquetes" class="category-title clickable" (click)="closeStoreMenu()">Paquetes</a>
++        <a class="category-title clickable" [routerLink]="column.title.link" [fragment]="column.title.fragment">{{ column.title.label }}</a>
+         <ul class="item-list">
+-          <li><a href="#" (click)="closeStoreMenu()">Paquete Software SIR Incluido </a></li>
+-          <li><a href="#" (click)="closeStoreMenu()">Paquete de Periféricos</a></li>
+-          <li><a href="#" (click)="closeStoreMenu()">Paquete Premium</a></li>
+-          <li><a href="#" (click)="closeStoreMenu()">Paquete Básico ADMIN 3.3</a></li>
+-          <li><a href="#" (click)="closeStoreMenu()">Paquete Intermedio ADMIN</a></li>
++          @for (item of column.items; track item.label) {
++          <li><a [routerLink]="item.link" [fragment]="item.fragment">{{ item.label }}</a></li>
++          }
+         </ul>
+       </div>
++      }
+     </div>
+   </div>
+   }
+-</header>
+\ No newline at end of file
++</header>
+diff --git a/src/app/components/navbar/navbar.ts b/src/app/components/navbar/navbar.ts
+index 22287fa..7359532 100644
+--- a/src/app/components/navbar/navbar.ts
++++ b/src/app/components/navbar/navbar.ts
+@@ -1,30 +1,137 @@
+-import { Component, signal, ElementRef, HostListener } from '@angular/core';
+-import { RouterLink } from '@angular/router';
++import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
++import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
++import { filter } from 'rxjs';
++import { CartService } from '../carrito-shop/cart.service';
++
++interface MenuLink {
++  label: string;
++  /** Ruta interna, ej. '/producto/nomina' o '/store' */
++  link: string;
++  /** Ancla opcional dentro de la página, ej. 'paquetes' para /store#paquetes */
++  fragment?: string;
++}
++
++interface MenuColumn {
++  title: MenuLink;
++  items: MenuLink[];
++}
+ 
+ @Component({
+   selector: 'app-navbar',
+-  imports: [RouterLink],
++  imports: [RouterLink, RouterLinkActive],
+   templateUrl: './navbar.html',
+   styleUrl: './navbar.css'
+ })
+ export class Navbar {
++  private readonly elementRef = inject(ElementRef);
++  private readonly router = inject(Router);
++  private readonly cart = inject(CartService);
++
++  /** Mega menú de la tienda abierto / cerrado */
+   protected readonly isStoreOpen = signal(false);
++  /** Menú hamburguesa (celular) abierto / cerrado */
++  protected readonly isMobileOpen = signal(false);
++
++  /** Número total de piezas en el carrito */
++  protected readonly cartCount = computed(() =>
++    this.cart.items().reduce((total, item) => total + item.quantity, 0)
++  );
++
++  // ===== Contenido del mega menú de la tienda =====
++  // Para agregar o cambiar un producto, edita estas listas.
++  protected readonly storeMenu: MenuColumn[] = [
++    {
++      title: { label: 'Software', link: '/store', fragment: 'software' },
++      items: [
++        { label: 'SIFE Software Facturación Electrónica', link: '/producto/facturacion-electronica' },
++        { label: 'SIR PDV para Restaurantes (Versión Escritorio)', link: '/producto/restaurante-escritorio' },
++        { label: 'SIR PDV para Restaurantes (Versión Móvil)', link: '/producto/restaurante-movil' },
++        { label: 'Software Emisión de Recibos de Nómina', link: '/producto/nomina' },
++        { label: 'Software Pediátrico Expediente Clínico e Impresión de Receta', link: '/producto/software-pediatrico' },
++        { label: 'ADMIN PDV Punto de Venta para Negocios', link: '/producto/punto-de-venta' },
++        { label: 'Software Punto de Venta para Cafeterías', link: '/store', fragment: 'software' },
++      ],
++    },
++    {
++      title: { label: 'Periféricos', link: '/store', fragment: 'perifericos' },
++      items: [
++        { label: 'Lector de Códigos de Barras', link: '/store', fragment: 'perifericos' },
++        { label: 'Cajón de Dinero', link: '/store', fragment: 'perifericos' },
++        { label: 'Mini Printer 58MM', link: '/store', fragment: 'perifericos' },
++        { label: 'Mini Printer 80MM', link: '/store', fragment: 'perifericos' },
++      ],
++    },
++    {
++      title: { label: 'Paquetes', link: '/store', fragment: 'paquetes' },
++      items: [
++        { label: 'Paquete Restaurante (SIR PDV incluido)', link: '/store', fragment: 'paquetes' },
++        { label: 'Paquete de Periféricos', link: '/store', fragment: 'paquetes' },
++        { label: 'Paquete Premium', link: '/store', fragment: 'paquetes' },
++        { label: 'Paquete Básico', link: '/store', fragment: 'paquetes' },
++        { label: 'Paquete Intermedio ADMIN', link: '/store', fragment: 'paquetes' },
++      ],
++    },
++  ];
+ 
+-  constructor(private elementRef: ElementRef) {}
++  private hoverCloseTimer?: ReturnType<typeof setTimeout>;
++
++  constructor() {
++    // Cierra los menús cada vez que el usuario cambia de página
++    this.router.events
++      .pipe(filter(event => event instanceof NavigationEnd))
++      .subscribe(() => this.closeAll());
++  }
++
++  // ----- Mega menú: se abre al pasar el mouse (escritorio) o con la flecha ▾ -----
++  openStoreMenu(): void {
++    clearTimeout(this.hoverCloseTimer);
++    if (!this.isMobile()) this.isStoreOpen.set(true);
++  }
++
++  scheduleCloseStoreMenu(): void {
++    if (this.isMobile()) return;
++    clearTimeout(this.hoverCloseTimer);
++    this.hoverCloseTimer = setTimeout(() => this.isStoreOpen.set(false), 150);
++  }
+ 
+   toggleStoreMenu(): void {
++    clearTimeout(this.hoverCloseTimer);
+     this.isStoreOpen.update(open => !open);
+   }
+ 
+-  closeStoreMenu(): void {
++  toggleMobileMenu(): void {
++    this.isMobileOpen.update(open => !open);
++    if (!this.isMobileOpen()) this.isStoreOpen.set(false);
++  }
++
++  closeAll(): void {
++    clearTimeout(this.hoverCloseTimer);
+     this.isStoreOpen.set(false);
++    this.isMobileOpen.set(false);
++  }
++
++  /** Lleva a la sección de contacto (está al final de todas las páginas) */
++  goToContact(event: Event): void {
++    event.preventDefault();
++    this.closeAll();
++    document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
+ 
+-  // Cierra el menú al hacer clic en cualquier parte fuera del navbar
++  private isMobile(): boolean {
++    return window.matchMedia('(max-width: 960px)').matches;
++  }
++
++  // Cierra los menús al hacer clic fuera del navbar
+   @HostListener('document:click', ['$event'])
+   onDocumentClick(event: MouseEvent): void {
+     if (!this.elementRef.nativeElement.contains(event.target)) {
+-      this.closeStoreMenu();
++      this.closeAll();
+     }
+   }
+-}
+\ No newline at end of file
++
++  // Cierra los menús con la tecla Escape
++  @HostListener('document:keydown.escape')
++  onEscape(): void {
++    this.closeAll();
++  }
++}
+diff --git a/src/app/components/product-detail/product-detail.ts b/src/app/components/product-detail/product-detail.ts
+index d34afc0..d250c87 100644
+--- a/src/app/components/product-detail/product-detail.ts
++++ b/src/app/components/product-detail/product-detail.ts
+@@ -50,7 +50,7 @@ export class ProductDetail {
+       product: {
+         id: '2',
+         sku: 'SFT-02',
+-        name: 'SIR POS: Software para Restaurante (Versión Escritorio)',
++        name: 'SIR PDV: Software para Restaurante (Versión Escritorio)',
+         description: 'Sistema de punto de ventas para hostelería.',
+         price: 2800,
+         image: '/images/logo-sirpos-escritorio.jpeg',
+@@ -84,7 +84,7 @@ export class ProductDetail {
+       product: {
+         id: '3',
+         sku: 'SFT-03',
+-        name: 'SIR POS: Software para Restaurante (Versión Móvil)',
++        name: 'SIR PDV: Software para Restaurante (Versión Móvil)',
+         description: 'Sistema móvil de punto de ventas para hostelería.',
+         price: 3550,
+         image: '/images/logo-sirpos-movil.jpeg',
+@@ -183,7 +183,7 @@ export class ProductDetail {
+         image: '/images/logo-admin.jpeg',
+         images: ['/images/logo-admin.jpeg', "/images/portada-admin.jpeg"],
+       },
+-      manufacturer: 'GSI Soluciones Integrales',
++      manufacturer: 'GSI Soluciones En Sistemas',
+       description: 'Sistema práctico y fácil de utilizar para el control de pequeños y grandes comercios. Es totalmente adaptable y se instala en plataforma Windows.',
+       features: [
+         'Inventario y control de caja',
+@@ -201,7 +201,7 @@ export class ProductDetail {
+         'Instalación exclusiva en plataforma Windows',
+         'Capacitación personalizada',
+         'Sistema legalizado',
+-        'Producto fabricado por GSI Soluciones Integrales',
++        'Producto fabricado por GSI Soluciones En Sistemas',
+       ],
+     },
+   };
+diff --git a/src/app/components/products-catalog/products-catalog.css b/src/app/components/products-catalog/products-catalog.css
+index 41ec175..d89f55e 100644
+--- a/src/app/components/products-catalog/products-catalog.css
++++ b/src/app/components/products-catalog/products-catalog.css
+@@ -280,4 +280,6 @@
+   .detail-footer .btn-action {
+     width: 100%;
+   }
+-}
+\ No newline at end of file
++}
++/* Deja espacio para el navbar fijo al saltar a /store#software, #paquetes, #perifericos */
++.category-block { scroll-margin-top: 110px; }
+diff --git a/src/app/components/products-catalog/products-catalog.html b/src/app/components/products-catalog/products-catalog.html
+index f5806fe..b7790e1 100644
+--- a/src/app/components/products-catalog/products-catalog.html
++++ b/src/app/components/products-catalog/products-catalog.html
+@@ -3,7 +3,7 @@
+     <div class="catalog-container">
+ 
+     <!-- Secciones de productos agrupadas por categoría -->
+-    <article *ngFor="let cat of visibleCategories; let i = index" class="category-block">
++    <article *ngFor="let cat of visibleCategories; let i = index" class="category-block" [id]="cat.anchor">
+       
+       <!-- Encabezado de categoría -->
+       <div class="category-header">
+diff --git a/src/app/components/products-catalog/products-catalog.ts b/src/app/components/products-catalog/products-catalog.ts
+index c4376a0..2d6737a 100644
+--- a/src/app/components/products-catalog/products-catalog.ts
++++ b/src/app/components/products-catalog/products-catalog.ts
+@@ -17,6 +17,8 @@ export interface Product {
+ }
+ 
+ interface ProductCategory {
++  /** Ancla para enlazar directo a la categoría, ej. /store#paquetes */
++  anchor: string;
+   tag: string;
+   name: string;
+   products: Product[];
+@@ -36,12 +38,13 @@ export class ProductsCatalog {
+   // Estructura de datos agrupada por categoría
+   categories: ProductCategory[] = [
+     {
++      anchor: 'software',
+       tag: 'Soluciones Digitales',
+       name: 'Software',
+       products: [
+         { id: '1', sku: 'SFT-01', name: 'Facturación Electrónica', description: 'Control de inventario, facturación CFDI 4.0 y caja.', price: 929.00, image: '/images/logo-facturacion.jpeg' },
+-        { id: '2', sku: 'SFT-02', name: 'SIR POS: Software para Restaurante (Versión Escritorio)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 2800, image: '/images/logo-sirpos-escritorio.jpeg'},
+-        { id: '3', sku: 'SFT-03', name: 'SIR POS: Software para Restaurante (Versión Móvil)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 3550, image: '/images/logo-sirpos-movil.jpeg', badge: 'Popular', featured: true },
++        { id: '2', sku: 'SFT-02', name: 'SIR PDV: Software para Restaurante (Versión Escritorio)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 2800, image: '/images/logo-sirpos-escritorio.jpeg'},
++        { id: '3', sku: 'SFT-03', name: 'SIR PDV: Software para Restaurante (Versión Móvil)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 3550, image: '/images/logo-sirpos-movil.jpeg', badge: 'Popular', featured: true },
+         { id: '4', sku: 'SFT-03', name: 'Emisor de Recibos de Nómina', description: 'Realización de recibos de nómina con timbrado fiscal.', price: 799, image: '/images/logo-nomina.jpeg' },
+         { id: '5', sku: 'SFT-04', name: 'Software Pediatrico', description: 'Respaldos automatizados y monitoreo continuo.', price: 2599, image: '/images/logo-pediatrico.jpeg' },
+         { id: '6', sku: 'SFT-05', name: 'ADMIN PDV Software de Punto de Venta', description: 'Respaldos automatizados y monitoreo continuo.', price: 1890, image: '/images/logo-admin.jpeg' },
+@@ -49,6 +52,7 @@ export class ProductsCatalog {
+       ]
+     },
+     {
++      anchor: 'paquetes',
+       tag: 'Integraciones Completas',
+       name: 'Paquetes',
+       products: [
+@@ -60,6 +64,7 @@ export class ProductsCatalog {
+       ]
+     },
+     {
++      anchor: 'perifericos',
+       tag: 'Hardware y Accesorios',
+       name: 'Periféricos',
+       products: [
+@@ -92,8 +97,8 @@ export class ProductsCatalog {
+   hasDetail(product: Product): boolean {
+     return [
+       'Facturación Electrónica',
+-      'SIR POS: Software para Restaurante (Versión Escritorio)',
+-      'SIR POS: Software para Restaurante (Versión Móvil)',
++      'SIR PDV: Software para Restaurante (Versión Escritorio)',
++      'SIR PDV: Software para Restaurante (Versión Móvil)',
+       'Emisor de Recibos de Nómina',
+       'Software Pediatrico',
+       'ADMIN PDV Software de Punto de Venta',
+@@ -103,8 +108,8 @@ export class ProductsCatalog {
+   getProductSlug(product: Product): string {
+     const slugs: Record<string, string> = {
+       'Facturación Electrónica': 'facturacion-electronica',
+-      'SIR POS: Software para Restaurante (Versión Escritorio)': 'restaurante-escritorio',
+-      'SIR POS: Software para Restaurante (Versión Móvil)': 'restaurante-movil',
++      'SIR PDV: Software para Restaurante (Versión Escritorio)': 'restaurante-escritorio',
++      'SIR PDV: Software para Restaurante (Versión Móvil)': 'restaurante-movil',
+       'Emisor de Recibos de Nómina': 'nomina',
+       'Software Pediatrico': 'software-pediatrico',
+       'ADMIN PDV Software de Punto de Venta': 'punto-de-venta',
+diff --git a/src/app/components/screen-whoare/screen-whoare.html b/src/app/components/screen-whoare/screen-whoare.html
+index 79fdf3e..0b08233 100644
+--- a/src/app/components/screen-whoare/screen-whoare.html
++++ b/src/app/components/screen-whoare/screen-whoare.html
+@@ -1,7 +1,7 @@
+ <section id="quienes-somos" class="about-page" aria-labelledby="about-title">
+ 	<section class="about-hero" aria-labelledby="about-title">
+ 		<div class="about-hero__content">
+-			<p class="section-label">GSI Soluciones</p>
++			<p class="section-label">GSI Soluciones En Sistemas</p>
+ 			<h1 id="about-title">¿Quiénes somos?</h1>
+ 			<p class="about-hero__lead">
+ 				Tecnología, experiencia y servicio para ayudar a crecer a las pequeñas y medianas empresas de México.
+@@ -42,13 +42,13 @@
+ 			</article>
+ 			<article class="timeline-item">
+ 				<span class="timeline-year">2010</span>
+-				<h3>SIR POS para restaurantes</h3>
++				<h3>SIR PDV para restaurantes</h3>
+ 				<p>Creamos nuestro primer sistema punto de venta para restaurantes y bares. Su facilidad, precio y practicidad lo llevaron rápidamente a toda la República Mexicana.</p>
+ 			</article>
+ 			<article class="timeline-item">
+ 				<span class="timeline-year">2013</span>
+ 				<h3>Nos transformamos en GSI</h3>
+-				<p>SISTEMAS HECA, Sistemas Hechos con Calidad, se convierte en GSI Soluciones Integrales para alcanzar nuevas metas e innovar en soluciones eficaces.</p>
++				<p>SISTEMAS HECA, Sistemas Hechos con Calidad, se convierte en GSI Soluciones En Sistemas para alcanzar nuevas metas e innovar en soluciones eficaces.</p>
+ 			</article>
+ 			<article class="timeline-item">
+ 				<span class="timeline-year">2014 - hoy</span>
+diff --git a/src/app/components/soporte-ayuda/soporte-ayuda.css b/src/app/components/soporte-ayuda/soporte-ayuda.css
+index 4be0636..47e6479 100644
+--- a/src/app/components/soporte-ayuda/soporte-ayuda.css
++++ b/src/app/components/soporte-ayuda/soporte-ayuda.css
+@@ -13,3 +13,22 @@
+ .faq-section { background: #fff; }.faq-list { border-top: 1px solid #dbe3ec; margin: 0 auto; max-width: 1240px; }.faq-item { border-bottom: 1px solid #dbe3ec; }.faq-question { align-items: center; background: transparent; border: 0; color: #111827; cursor: pointer; display: flex; font: inherit; font-size: 1rem; font-weight: 700; justify-content: space-between; padding: 1.3rem 0; text-align: left; width: 100%; }.faq-question strong { color: #0066cc; font-size: 1.4rem; font-weight: 400; }.faq-answer { color: #607084; line-height: 1.6; margin: -0.5rem 3rem 1.25rem 0; max-width: 700px; }
+ @media (max-width: 1000px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }.support-section > .section-heading, .support-section > .product-grid, .support-section > .learning-grid, .support-section > .faq-list { max-width: 1240px; }
+ @media (max-width: 700px) { .support-hero { display: block; min-height: auto; }.hero-index { margin-top: 3rem; }.section-heading { align-items: start; display: block; }.section-heading > p { margin-top: 1.25rem; }.product-grid, .learning-grid { grid-template-columns: 1fr; }.software-card { min-height: auto; }.software-card h3 { margin-top: 2rem; } }
++button.text-link { background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
++.text-link--muted { color: #94a3b8; }
++.software-card--selected { box-shadow: 0 0 0 2px #0066cc; }
++.tutorials-section { background: #fff; scroll-margin-top: 90px; }
++.tutorial-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 auto 2rem; max-width: 1240px; }
++.tutorial-tab { background: #f5f7fa; border: 1px solid #dbe3ec; border-radius: 999px; color: #111827; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700; padding: .6rem 1rem; }
++.tutorial-tab:hover { border-color: #0066cc; }
++.tutorial-tab--active { background: #0066cc; border-color: #0066cc; color: #fff; }
++.video-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); list-style: none; margin: 0 auto; max-width: 1240px; padding: 0; }
++.video-card { background: #f5f7fa; color: #111827; display: block; height: 100%; text-decoration: none; transition: transform .2s ease; }
++.video-card:hover { transform: translateY(-4px); }
++.video-thumb { aspect-ratio: 16 / 9; background: #111827; display: block; overflow: hidden; position: relative; }
++.video-thumb img { display: block; height: 100%; object-fit: cover; width: 100%; }
++.video-play { align-items: center; background: #ffc107; border-radius: 50%; color: #111827; display: flex; font-size: .9rem; height: 3rem; justify-content: center; left: 50%; position: absolute; top: 50%; transform: translate(-50%, -50%); width: 3rem; }
++.video-info { display: block; padding: 1rem; }
++.video-info small { color: #607084; display: block; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
++.video-info strong { display: block; font-size: .92rem; line-height: 1.3; margin-top: .35rem; }
++.tutorials-empty { color: #607084; margin: 0 auto; max-width: 1240px; }
++.tutorials-empty a { color: #0066cc; font-weight: 700; }
+diff --git a/src/app/components/soporte-ayuda/soporte-ayuda.html b/src/app/components/soporte-ayuda/soporte-ayuda.html
+index 9f371f3..8695dc3 100644
+--- a/src/app/components/soporte-ayuda/soporte-ayuda.html
++++ b/src/app/components/soporte-ayuda/soporte-ayuda.html
+@@ -5,8 +5,8 @@
+ 			<h1>Encuentra el camino para seguir trabajando.</h1>
+ 			<p>Guías, tutoriales y atención directa para que aproveches cada herramienta de tus soluciones GSI.</p>
+ 			<div class="hero-actions">
+-				<a class="button button--primary" href="https://www.youtube.com/@GSI_SistemasOne" target="_blank" rel="noopener">Ver tutoriales</a>
+-				<a class="button button--outline" target="_blank" rel="noopener">Hablar por WhatsApp</a>
++				<button type="button" class="button button--primary" (click)="selectProduct(selectedId())">Ver tutoriales</button>
++				<a class="button button--outline" [href]="whatsappUrl" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+ 			</div>
+ 		</div>
+ 		<div class="hero-index" aria-label="Canales de soporte">
+@@ -23,28 +23,63 @@
+ 		</div>
+ 		<div class="product-grid">
+ 			@for (product of products; track product.name) {
+-				<article class="software-card" [class]="'software-card--' + product.accent">
++				<article class="software-card" [class]="'software-card software-card--' + product.accent" [class.software-card--selected]="product.id === selectedId()">
+ 					<span class="card-number">0{{ $index + 1 }}</span>
+ 					<h3>{{ product.name }}</h3>
+ 					<p>{{ product.description }}</p>
+ 					<ul>
+ 						@for (topic of product.topics; track topic) { <li><span aria-hidden="true">+</span>{{ topic }}</li> }
+ 					</ul>
+-					<a routerLink="/store" class="text-link">Ver Tutorial <span aria-hidden="true">→</span></a>
++					@if (product.videos.length) {
++						<button type="button" class="text-link" (click)="selectProduct(product.id)">Ver tutoriales ({{ product.videos.length }}) <span aria-hidden="true">→</span></button>
++					} @else {
++						<span class="text-link text-link--muted">Tutoriales próximamente</span>
++					}
+ 				</article>
+ 			}
+ 		</div>
+ 	</section>
+ 
++	<section class="support-section tutorials-section" id="tutoriales">
++		<div class="section-heading">
++			<div><span class="eyebrow">Videotutoriales</span><h2>{{ selectedProduct.name }}</h2></div>
++			<p>Sigue los videos en orden para aprender a usar tu software paso a paso.</p>
++		</div>
++		<div class="tutorial-tabs" role="tablist" aria-label="Elige tu software">
++			@for (product of products; track product.id) {
++				@if (product.videos.length) {
++					<button type="button" role="tab" class="tutorial-tab" [class.tutorial-tab--active]="product.id === selectedId()" [attr.aria-selected]="product.id === selectedId()" (click)="selectedId.set(product.id)">{{ product.name }}</button>
++				}
++			}
++		</div>
++		@if (selectedProduct.videos.length) {
++			<ol class="video-grid">
++				@for (video of selectedProduct.videos; track video.youtubeId) {
++					<li>
++						<a class="video-card" [href]="videoUrl(video)" target="_blank" rel="noopener">
++							<span class="video-thumb">
++								<img [src]="thumbnailUrl(video)" [alt]="video.title" loading="lazy" />
++								<span class="video-play" aria-hidden="true">▶</span>
++							</span>
++							<span class="video-info"><small>Video {{ $index + 1 }}</small><strong>{{ video.title }}</strong></span>
++						</a>
++					</li>
++				}
++			</ol>
++		} @else {
++			<p class="tutorials-empty">Estamos preparando los tutoriales de este software. Mientras tanto visita nuestro <a [href]="youtubeChannel" target="_blank" rel="noopener">canal de YouTube</a>.</p>
++		}
++	</section>
++
+ 	<section class="support-section learning-section">
+ 		<div class="section-heading section-heading--light">
+ 			<div><span class="eyebrow">Aprende paso a paso</span><h2>Instrucciones detalladas</h2></div>
+ 			<p>Visita nuestro canal para encontrar demostraciones y tutoriales de las funciones más importantes.</p>
+ 		</div>
+ 		<div class="learning-grid">
+-			<a class="learning-link learning-link--video" href="https://www.youtube.com/@GSI_SistemasOne" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true">▶</span><span><strong>Tutoriales en YouTube</strong><small>Guías visuales para comenzar</small></span><span aria-hidden="true">↗</span></a>
+-			<a class="learning-link learning-link--whatsapp" target="_blank" rel="noopener"><span class="contact-icon" aria-hidden="true">WA</span><span><strong>Atención por WhatsApp</strong><small>Resuelve una duda con nuestro equipo</small></span><span aria-hidden="true">↗</span></a>
+-			<a class="learning-link learning-link--email" ><span class="contact-icon" aria-hidden="true">@</span><span><strong>Escríbenos por correo</strong><small>ventas@gsisoluciones.com</small></span><span aria-hidden="true">↗</span></a>
++			<a class="learning-link learning-link--video" [href]="youtubeChannel" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true">▶</span><span><strong>Tutoriales en YouTube</strong><small>Guías visuales para comenzar</small></span><span aria-hidden="true">↗</span></a>
++			<a class="learning-link learning-link--whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener"><span class="contact-icon" aria-hidden="true">WA</span><span><strong>Atención por WhatsApp</strong><small>Resuelve una duda con nuestro equipo</small></span><span aria-hidden="true">↗</span></a>
++			<a class="learning-link learning-link--email" [href]="'mailto:' + contactEmail"><span class="contact-icon" aria-hidden="true">@</span><span><strong>Escríbenos por correo</strong><small>{{ contactEmail }}</small></span><span aria-hidden="true">↗</span></a>
+ 		</div>
+ 	</section>
+ 
+diff --git a/src/app/components/soporte-ayuda/soporte-ayuda.ts b/src/app/components/soporte-ayuda/soporte-ayuda.ts
+index 80acf37..e304e27 100644
+--- a/src/app/components/soporte-ayuda/soporte-ayuda.ts
++++ b/src/app/components/soporte-ayuda/soporte-ayuda.ts
+@@ -1,11 +1,20 @@
+-import { Component } from '@angular/core';
+-import { RouterLink } from '@angular/router';
++import { Component, signal } from '@angular/core';
++import { CONTACT_EMAIL, WHATSAPP_URL, YOUTUBE_CHANNEL } from '../../site-config';
++
++export interface TutorialVideo {
++  title: string;
++  /** ID del video de YouTube (lo que va después de youtu.be/ o de watch?v=) */
++  youtubeId: string;
++}
+ 
+ interface SupportProduct {
++  id: string;
+   name: string;
+   description: string;
+   topics: string[];
+   accent: string;
++  /** Lista de videos. Si está vacía, la tarjeta muestra "Próximamente". */
++  videos: TutorialVideo[];
+ }
+ 
+ interface FaqItem {
+@@ -13,56 +22,127 @@ interface FaqItem {
+   answer: string;
+ }
+ 
++
+ @Component({
+   selector: 'app-soporte-ayuda',
+-  imports: [RouterLink],
+   templateUrl: './soporte-ayuda.html',
+   styleUrl: './soporte-ayuda.css',
+ })
+ export class SoporteAyuda {
++  readonly youtubeChannel = YOUTUBE_CHANNEL;
++  readonly whatsappUrl = WHATSAPP_URL;
++  readonly contactEmail = CONTACT_EMAIL;
++
++  // Para agregar un video: añade { title: '...', youtubeId: '...' } en la lista "videos" del producto.
+   readonly products: SupportProduct[] = [
+     {
+-      name: 'Software Facturación Electrónica',
++      id: 'sife',
++      name: 'SIFE Software Facturación Electrónica',
+       description: 'Emite CFDI, administra clientes y consulta tus comprobantes desde un solo lugar.',
+-      topics: ['Dar de alta usuarios', 'Crear una factura', 'Configurar datos fiscales'],
+-      accent: 'yellow'
++      topics: ['Antes de facturar', 'Elaboración de factura', 'Recibo electrónico de pago'],
++      accent: 'yellow',
++      videos: [
++        { title: 'Parte 1: Puntos a considerar antes de realizar su factura', youtubeId: 'cKOGqidDZj0' },
++        { title: 'Parte 2: Elaboración de factura', youtubeId: 'vBLJvhi3YUQ' },
++        { title: 'Parte 3: Otras opciones de facturas', youtubeId: 'afsn3RuPcVw' },
++        { title: 'Parte 4: Reporte de factura', youtubeId: 'deAj27zg4Ec' },
++        { title: 'Parte 5: Recibo electrónico de pago', youtubeId: 'tlZZ5mSwVLc' },
++      ],
+     },
+     {
+-      name: 'SIR POS Software para Restaurante (Escritorio y Móvil)',
++      id: 'sir-pdv',
++      name: 'SIR PDV Software para Restaurante (Escritorio y Móvil)',
+       description: 'Controla las operaciones de tu restaurante, desde las ventas hasta el inventario.',
+-      topics: ['Configurar el catálogo', 'Registrar una venta', 'Corte de caja'],
+-      accent: 'yellow'
++      topics: ['Alta de carta', 'Insumos e inventario', 'Configurar dispositivos móviles'],
++      accent: 'yellow',
++      videos: [
++        { title: 'Demostración SIR 3.1', youtubeId: 'PIPSP-s3KKM' },
++        { title: 'Alta de carta', youtubeId: 'iMGNWeMAlbw' },
++        { title: 'Modificadores y complementos', youtubeId: 'ovl9Gkb_6Y0' },
++        { title: 'Insumos parte 1', youtubeId: 'acfGC5HKQDY' },
++        { title: 'Insumos parte 2', youtubeId: '-_SLtR_xTqQ' },
++        { title: 'Insumos parte 3', youtubeId: 'stFHZaSrmNY' },
++        { title: 'Inventario parte 1', youtubeId: 'dPP89lwTMWU' },
++        { title: 'Reimprimir ticket', youtubeId: 'B3CTeXnmh5Q' },
++        { title: 'Configurar dispositivos móviles parte 1', youtubeId: 'VbCucvF-NcY' },
++        { title: 'Configurar dispositivos móviles parte 2', youtubeId: 'kCPo1o8PoBM' },
++        { title: 'Crear y asignar recetas', youtubeId: 'c4dqG9DHgko' },
++      ],
++    },
++    {
++      id: 'admin-pdv',
++      name: 'ADMIN PDV (Software de Punto de Venta)',
++      description: 'Organiza productos, existencias y ventas para trabajar con mayor control.',
++      topics: ['Alta de productos y usuarios', 'Tipos de venta y corte de caja', 'Facturación y tickets'],
++      accent: 'blue',
++      videos: [
++        { title: 'Alta de productos', youtubeId: 'uc6uh08J_tc' },
++        { title: 'Alta de usuarios', youtubeId: 'aoWnfJpwkjI' },
++        { title: 'Alta de líneas', youtubeId: '97UT_a9uDg8' },
++        { title: 'Agregar, modificar y eliminar clientes', youtubeId: 'O3upXOSeXoE' },
++        { title: 'Venta básica', youtubeId: 'mBNLkS8z3qk' },
++        { title: 'Venta a crédito', youtubeId: 'mp-J72S-LhY' },
++        { title: 'Venta con transferencia, tarjeta y medios digitales', youtubeId: '58igsrJumGg' },
++        { title: 'Venta mixta', youtubeId: '7f_w_Uz5BaY' },
++        { title: 'Corte de caja', youtubeId: 'i4FHGuFUGC8' },
++        { title: 'Compras', youtubeId: 'CV5WjAf6YcU' },
++        { title: 'Traslados y traspasos', youtubeId: 'Ul5aIz1MJOQ' },
++        { title: 'Ajuste exprés', youtubeId: 'WBLXDunAJtk' },
++        { title: 'Factura desde la venta', youtubeId: 'TwooK3utZMI' },
++        { title: 'Factura posterior a la venta', youtubeId: 'Gt8lqZ-LKwY' },
++        { title: 'Configuración de impresora (parte 1)', youtubeId: 'Uu---yb2gqM' },
++        { title: 'Configuración de ticket (parte 2)', youtubeId: 'WkT8MdP_nEU' },
++        { title: 'Diseño de ticket', youtubeId: '0fP6L_cTKKY' },
++        { title: 'Pagos y gastos', youtubeId: 'WsB7ncCa2YY' },
++      ],
+     },
+     {
++      id: 'nomina',
+       name: 'Software Emisión de Recibos de Nómina',
+       description: 'Genera recibos de nómina, realiza cálculos automáticos y timbra con facilidad.',
+       topics: ['Registrar empleados', 'Emitir un recibo', 'Timbrar nómina'],
+-      accent: 'blue'
+-    },
+-
+-    {
+-      name: 'ADMIN PDV (Software de Punto de Venta)',
+-      description: 'Organiza productos, existencias y ventas para trabajar con mayor control.',
+-      topics: ['Alta de productos', 'Control de inventario', 'Reportes de venta'],
+-      accent: 'blue'
++      accent: 'blue',
++      videos: [],
+     },
+     {
++      id: 'pediatrico',
+       name: 'Software Pediátrico',
+       description: 'Gestiona la información de tus pacientes y genera reportes médicos de forma eficiente.',
+       topics: ['Registrar pacientes', 'Crear reportes médicos', 'Gestionar citas'],
+-      accent: 'blue'
+-    }
++      accent: 'blue',
++      videos: [],
++    },
+   ];
+ 
+   readonly faqs: FaqItem[] = [
+-    { question: '¿Cómo doy de alta a un usuario?' , answer: '' },
++    { question: '¿Cómo doy de alta a un usuario?', answer: '' },
+     { question: '¿Cómo puedo facturar?', answer: '' },
+     { question: '¿Cómo configuro mi aplicación por primera vez?', answer: '' },
+-    { question: '¿Dónde consulto mis reportes?', answer: '' }
++    { question: '¿Dónde consulto mis reportes?', answer: '' },
+   ];
+ 
++  /** Producto cuyos tutoriales se muestran (por defecto el primero con videos). */
++  readonly selectedId = signal<string>(this.products[0].id);
++
+   activeFaq = -1;
+ 
++  get selectedProduct(): SupportProduct {
++    return this.products.find(p => p.id === this.selectedId()) ?? this.products[0];
++  }
++
++  selectProduct(id: string): void {
++    this.selectedId.set(id);
++    document.getElementById('tutoriales')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
++  }
++
++  videoUrl(video: TutorialVideo): string {
++    return `https://www.youtube.com/watch?v=${video.youtubeId}`;
++  }
++
++  thumbnailUrl(video: TutorialVideo): string {
++    return `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`;
++  }
++
+   toggleFaq(index: number): void {
+     this.activeFaq = this.activeFaq === index ? -1 : index;
+   }
+diff --git a/src/app/site-config.ts b/src/app/site-config.ts
+new file mode 100644
+index 0000000..f91b11a
+--- /dev/null
++++ b/src/app/site-config.ts
+@@ -0,0 +1,10 @@
++// Datos de contacto del sitio. Cámbialos aquí y se actualizan en todas las páginas.
++
++/** Número de WhatsApp solo con dígitos: 52 (México) + 10 dígitos */
++export const WHATSAPP_NUMBER = '522721348773';
++/** Mensaje que aparece escrito al abrir WhatsApp */
++export const WHATSAPP_MESSAGE = 'Hola, necesito ayuda con mi software de GSI Soluciones En Sistemas.';
++export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
++
++export const CONTACT_EMAIL = 'ventas@gsisoluciones.com';
++export const YOUTUBE_CHANNEL = 'https://www.youtube.com/@GSI_SistemasOne';
+diff --git a/src/index.html b/src/index.html
+index 2691387..648d2eb 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <title>GSI Soluciones</title>
++  <title>GSI Soluciones En Sistemas</title>
+   <base href="/">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel="icon" type="image/x-icon" href="favicon.ico">

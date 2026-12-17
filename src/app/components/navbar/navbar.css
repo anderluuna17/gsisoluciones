@@ -7,10 +7,10 @@
 }
 
 .navbar {
-  position: relative; /* Clave para posicionar el dropdown justo debajo */
+  position: relative; /* El mega menú se posiciona justo debajo */
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 2rem;
   background-color: #ffffff;
   color: #000000;
   padding: 0.85rem 3rem;
@@ -18,19 +18,14 @@
   border-bottom: 1px solid #eaeaea;
 }
 
-.nav-left, .nav-right {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-/* Marca y Logo */
+/* ===== Marca y logo ===== */
 .brand-logo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   text-decoration: none;
   color: #0e0000;
+  flex-shrink: 0;
 }
 
 .brand-text {
@@ -46,11 +41,12 @@
   object-fit: contain;
 }
 
-/* Enlaces de navegación */
+/* ===== Enlaces ===== */
 .nav-links {
   display: flex;
   align-items: center;
   gap: 1.5rem;
+  flex: 1;
 }
 
 .nav-item {
@@ -58,91 +54,164 @@
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  padding: 0.5rem 0;
+  position: relative;
+  transition: color 0.2s ease;
   cursor: pointer;
 }
 
 .nav-item:hover {
-  opacity: 0.75;
+  color: #0071c5;
 }
 
-/* Estilo del botón interactivo de Tienda */
-.nav-btn-tab {
-  background: transparent;
-  border: none;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #000000;
-  padding: 0.5rem 0;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Línea azul inferior estilo Intel al estar activo */
-.nav-btn-tab.active {
+/* Página actual: texto azul y línea inferior */
+.nav-item--active {
   color: #0071c5;
   font-weight: 600;
 }
 
-.nav-btn-tab.active::after {
+.nav-item--active::after {
   content: '';
   position: absolute;
-  bottom: -15px; /* Alineado exactamente al borde inferior del navbar */
+  bottom: -2px;
   left: 0;
   width: 100%;
   height: 3px;
   background-color: #0071c5;
-  border-radius: 2px 2px 0 0;
+  border-radius: 2px;
 }
 
-/* Botón redondeado estilo Uber */
-.btn-signup {
-  background-color: #000000;
-  color: #ffffff;
-  border: none;
-  border-radius: 9999px;
-  padding: 0.55rem 1.1rem;
-  font-size: 0.9rem;
-  font-weight: 600;
+/* Tienda + flecha del mega menú */
+.store-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.store-caret {
+  background: transparent;
+  border: 0;
+  color: #475569;
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.25rem;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.btn-signup:hover {
-  opacity: 0.85;
+.store-caret:hover,
+.store-caret--open {
+  color: #0071c5;
 }
 
-/* --- MEGA MENÚ DESPLEGABLE --- */
+.store-caret--open {
+  transform: rotate(180deg);
+}
+
+/* ===== Lado derecho: carrito y botón ===== */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.cart-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #000000;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.cart-link:hover {
+  background-color: #e0f2fe;
+}
+
+.cart-badge {
+  background-color: #0071c5;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 1.25rem;
+  padding: 0.25rem 0.4rem;
+  text-align: center;
+}
+
+/* Botón principal amarillo de la marca */
+.btn-store {
+  background-color: #ffc107;
+  border-radius: 999px;
+  color: #111827;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.65rem 1.25rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-store:hover {
+  background-color: #ffcd38;
+  transform: translateY(-1px);
+}
+
+/* Botón hamburguesa: oculto en escritorio */
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0.5rem;
+}
+
+.menu-toggle span {
+  background-color: #111827;
+  border-radius: 2px;
+  display: block;
+  height: 2px;
+  width: 24px;
+}
+
+/* ===== Mega menú de la tienda ===== */
 .intel-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
   width: 100%;
-  background-color: #f8fafc; /* Fondo grisáceo muy suave para contrastar con el navbar */
+  background-color: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
   box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
-  padding: 2.5rem 4rem 3rem;
+  padding: 2rem 4rem 2.5rem;
   box-sizing: border-box;
   animation: dropdownSlide 0.22s ease-out;
 }
 
 .dropdown-subheader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between; /* Empuja 'Productos' a la izquierda y el carrito al extremo derecho */
-  width: 100%;
-  margin-bottom: 2rem;            /* Separa el encabezado de las columnas de abajo */
+  margin-bottom: 1.75rem;
 }
 
 .subheader-tag {
   background-color: #e0f2fe;
   color: #0284c7;
-  padding: 0.35rem 0.85rem;
+  padding: 0.45rem 0.95rem;
   border-radius: 4px;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.subheader-tag:hover {
+  background-color: #bae6fd;
 }
 
 .dropdown-grid {
@@ -152,16 +221,18 @@
   max-width: 1200px;
 }
 
-.category-block {
-  margin-bottom: 2rem;
-}
-
 .category-title {
   color: #0f172a;
+  display: inline-block;
   font-size: 1rem;
   font-weight: 700;
   margin: 0 0 1rem 0;
   letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.category-title.clickable:hover {
+  color: #0071c5;
 }
 
 .item-list {
@@ -187,50 +258,66 @@
   transform: translateX(4px);
 }
 
-/* Animación de apertura hacia abajo */
 @keyframes dropdownSlide {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Pantallas medianas ===== */
+@media (max-width: 1200px) {
+  .navbar { padding: 0.75rem 1.5rem; gap: 1.25rem; }
+  .brand-text { font-size: 1.15rem; }
+  .logo-img { height: 54px; }
+  .nav-links { gap: 1.1rem; }
+  .cart-label { display: none; }
+}
+
+/* ===== Celular / tablet: menú hamburguesa ===== */
+@media (max-width: 960px) {
+  .navbar { flex-wrap: wrap; gap: 0.75rem; padding: 0.6rem 1rem; }
+  .brand-logo { flex: 1; min-width: 0; }
+  .brand-text { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logo-img { height: 44px; }
+  .menu-toggle { display: flex; order: 3; }
+  .nav-right { order: 2; gap: 0.5rem; }
+  .btn-store { padding: 0.5rem 0.9rem; font-size: 0.8rem; }
+
+  .nav-links {
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    border-top: 1px solid #eaeaea;
+    padding-top: 0.25rem;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .nav-links--open { display: flex; }
+
+  .nav-links .nav-item,
+  .store-entry { border-bottom: 1px solid #f1f5f9; padding: 0.85rem 0.25rem; }
+  .store-entry { justify-content: space-between; }
+  .store-entry .nav-item { border: 0; padding: 0; }
+  .store-caret { font-size: 1.1rem; padding: 0 0.5rem; }
+  .nav-item--active::after { display: none; }
+
+  .intel-dropdown {
+    position: static;
+    order: 5;
+    flex-basis: 100%;
+    box-shadow: none;
+    border: 0;
+    border-radius: 8px;
+    padding: 1.25rem;
+    max-height: 60vh;
+    overflow-y: auto;
   }
+
+  .dropdown-grid { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 
-
-.category-title.clickable {
-  cursor: pointer;
-  display: inline-block;
-  user-select: none;
-  transition: color 0.15s ease, transform 0.1s ease;
-}
-
-/* Efecto al pasar el mouse */
-.category-title.clickable:hover {
-  color: #0071c5; /* Azul corporativo */
-}
-
-/* Efecto de click/presionado */
-.category-title.clickable:active {
-  transform: scale(0.97);
-}
-
-
-.icono-carrito {
-  background-color: #e0f2fe;
-  color: #000000;
-  padding: 0.35rem 0.85rem;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease;
-}
-
-.icono-carrito:hover {
-  background-color: #bae6fd;
+@media (max-width: 480px) {
+  .brand-text { display: none; }
+  .btn-store { display: none; }
 }

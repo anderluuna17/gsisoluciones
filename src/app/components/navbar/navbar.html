@@ -1,86 +1,61 @@
 <header class="navbar">
-  <!-- Lado Izquierdo: Marca / Logo + Enlaces principales -->
-  <div class="nav-left">
-    <a href="#" class="brand-logo">
-      <img src="/images/logoGSI.png" alt="Logo de GSI Soluciones" class="logo-img" />
-      <span class="brand-text">GSI Soluciones en Sistemas</span>
-    </a>
+  <!-- Marca / Logo -->
+  <a routerLink="/" class="brand-logo" (click)="closeAll()">
+    <img src="/images/logoGSI.png" alt="Logo de GSI Soluciones En Sistemas" class="logo-img" />
+    <span class="brand-text">GSI Soluciones En Sistemas</span>
+  </a>
 
-    <nav class="nav-links">
-      <a href="#inicio" class="nav-item">Inicio</a>
-      <a routerLink="/quienes-somos" class="nav-item">Quiénes somos</a>
-      <a routerLink="/soporte-ayuda" class="nav-item">Soporte y ayuda</a>
+  <!-- Botón hamburguesa (solo celular) -->
+  <button type="button" class="menu-toggle" [attr.aria-expanded]="isMobileOpen()" aria-controls="menu-principal"
+    aria-label="Abrir menú" (click)="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
 
-      <!-- Botón interactivo de Tienda con clase activa -->
-      <button type="button" class="nav-item nav-btn-tab" [class.active]="isStoreOpen()" (click)="toggleStoreMenu()">
-        Tienda
-      </button>
+  <nav id="menu-principal" class="nav-links" [class.nav-links--open]="isMobileOpen()">
+    <a routerLink="/" class="nav-item" routerLinkActive="nav-item--active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a routerLink="/quienes-somos" class="nav-item" routerLinkActive="nav-item--active">Quiénes somos</a>
 
-      <a href="#contacto" class="nav-item">Contacto</a>
-    </nav>
-  </div>
+    <!-- Tienda: clic = ir a la tienda; pasar el mouse o la flecha = ver categorías -->
+    <div class="store-entry" (mouseenter)="openStoreMenu()" (mouseleave)="scheduleCloseStoreMenu()">
+      <a routerLink="/store" class="nav-item" routerLinkActive="nav-item--active">Tienda</a>
+      <button type="button" class="store-caret" [class.store-caret--open]="isStoreOpen()"
+        [attr.aria-expanded]="isStoreOpen()" aria-label="Ver categorías de la tienda" (click)="toggleStoreMenu()">▾</button>
+    </div>
 
-  <!-- Lado Derecho: Utilidades + Botón de acción 
+    <a routerLink="/soporte-ayuda" class="nav-item" routerLinkActive="nav-item--active">Soporte y ayuda</a>
+    <a href="#contacto" class="nav-item" (click)="goToContact($event)">Contacto</a>
+  </nav>
+
+  <!-- Lado derecho: carrito + botón principal -->
   <div class="nav-right">
-    <a href="#" class="nav-item nav-utility">🌐 ES</a>
-    <a href="#" class="nav-item nav-utility">Ayuda</a>
-    <a href="#" class="nav-item">Iniciar sesión</a>
-    <button class="btn-signup">Regístrate</button>
+    <a routerLink="/carrito-shop" class="cart-link" aria-label="Ver carrito">
+      <span aria-hidden="true">🛒</span>
+      <span class="cart-label">Carrito</span>
+      @if (cartCount() > 0) {
+        <span class="cart-badge">{{ cartCount() }}</span>
+      }
+    </a>
+    <a routerLink="/store" class="btn-store">Ver tienda</a>
   </div>
-  -->
 
-  <!-- MEGA MENÚ DESPLEGABLE ESTILO INTEL -->
+  <!-- MEGA MENÚ DE LA TIENDA -->
   @if (isStoreOpen()) {
-  <div class="intel-dropdown">
+  <div class="intel-dropdown" (mouseenter)="openStoreMenu()" (mouseleave)="scheduleCloseStoreMenu()">
     <div class="dropdown-subheader">
-      <a class="subheader-tag" routerLink="/store" (click)="closeStoreMenu()">Productos</a>
-      <a class="icono-carrito" routerLink="/carrito-shop" (click)="closeStoreMenu()">🛒 (0)</a>
-      
+      <a class="subheader-tag" routerLink="/store">Ver toda la tienda →</a>
     </div>
 
     <div class="dropdown-grid">
-      <!-- Columna 1: SOFTWARE -->
-      <div class="grid-column">
-        <div class="category-block">
-          <a href="#software" class="category-title clickable" (click)="closeStoreMenu()">Software</a>
-          <ul class="item-list">
-            <li><a href="#" (click)="closeStoreMenu()">Software Facturación Electrónica</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Software Integral para Restaurantes (Versión Escritorio)</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Software Integral para Restaurantes (Versión Móvil)</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Software Emisión de Recibos de Nómina</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Software Pediátrico Expediente Clínico E Impresión de Receta</a>
-            </li>
-            <li><a href="#" (click)="closeStoreMenu()">Software Punto de Venta para Negocios</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Software Punto de Venta para Cafeterías</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Columna 2: PERIFÉRICOS -->
-      <div class="grid-column">
-        <div class="category-block">
-          <a href="#perifericos" class="category-title clickable" (click)="closeStoreMenu()">Periféricos</a>
-          <ul class="item-list">
-            <li><a href="#" (click)="closeStoreMenu()">Lector de Códigos de Barras</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Cajón de Dinero</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Mini Printer 58MM</a></li>
-            <li><a href="#" (click)="closeStoreMenu()">Mini Printer 80MM</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Columna 3: Consumibles -->
+      @for (column of storeMenu; track column.title.label) {
       <div class="category-block">
-        <!-- Bloque Paquetes-->
-        <a href="#paquetes" class="category-title clickable" (click)="closeStoreMenu()">Paquetes</a>
+        <a class="category-title clickable" [routerLink]="column.title.link" [fragment]="column.title.fragment">{{ column.title.label }}</a>
         <ul class="item-list">
-          <li><a href="#" (click)="closeStoreMenu()">Paquete Software SIR Incluido </a></li>
-          <li><a href="#" (click)="closeStoreMenu()">Paquete de Periféricos</a></li>
-          <li><a href="#" (click)="closeStoreMenu()">Paquete Premium</a></li>
-          <li><a href="#" (click)="closeStoreMenu()">Paquete Básico ADMIN 3.3</a></li>
-          <li><a href="#" (click)="closeStoreMenu()">Paquete Intermedio ADMIN</a></li>
+          @for (item of column.items; track item.label) {
+          <li><a [routerLink]="item.link" [fragment]="item.fragment">{{ item.label }}</a></li>
+          }
         </ul>
       </div>
+      }
     </div>
   </div>
   }

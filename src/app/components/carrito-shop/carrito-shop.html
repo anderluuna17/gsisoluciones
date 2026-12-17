@@ -1,6 +1,6 @@
 <main class="checkout-page">
 	<div class="checkout-shell">
-		<header class="checkout-heading"><span class="eyebrow">GSI Soluciones</span><h1>Proceso de compra</h1><p>Completa los datos para recibir tu solución lista para trabajar.</p></header>
+		<header class="checkout-heading"><span class="eyebrow">GSI Soluciones En Sistemas</span><h1>Proceso de compra</h1><p>Completa los datos para recibir tu solución lista para trabajar.</p></header>
 		<nav class="progress-bar" aria-label="Progreso de compra">
 			@for (step of [1, 2, 3, 4]; track step) {
 				<div class="progress-step" [class.is-active]="currentStep() >= step" [class.is-current]="currentStep() === step"><span>{{ step }}</span><strong>{{ step === 1 ? 'Selección' : step === 2 ? 'Datos de facturación' : step === 3 ? 'Pago' : 'Finalización' }}</strong></div>

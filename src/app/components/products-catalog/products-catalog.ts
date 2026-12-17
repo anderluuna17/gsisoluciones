@@ -17,6 +17,8 @@ export interface Product {
 }
 
 interface ProductCategory {
+  /** Ancla para enlazar directo a la categoría, ej. /store#paquetes */
+  anchor: string;
   tag: string;
   name: string;
   products: Product[];
@@ -36,12 +38,13 @@ export class ProductsCatalog {
   // Estructura de datos agrupada por categoría
   categories: ProductCategory[] = [
     {
+      anchor: 'software',
       tag: 'Soluciones Digitales',
       name: 'Software',
       products: [
         { id: '1', sku: 'SFT-01', name: 'Facturación Electrónica', description: 'Control de inventario, facturación CFDI 4.0 y caja.', price: 929.00, image: '/images/logo-facturacion.jpeg' },
-        { id: '2', sku: 'SFT-02', name: 'SIR POS: Software para Restaurante (Versión Escritorio)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 2800, image: '/images/logo-sirpos-escritorio.jpeg'},
-        { id: '3', sku: 'SFT-03', name: 'SIR POS: Software para Restaurante (Versión Móvil)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 3550, image: '/images/logo-sirpos-movil.jpeg', badge: 'Popular', featured: true },
+        { id: '2', sku: 'SFT-02', name: 'SIR PDV: Software para Restaurante (Versión Escritorio)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 2800, image: '/images/logo-sirpos-escritorio.jpeg'},
+        { id: '3', sku: 'SFT-03', name: 'SIR PDV: Software para Restaurante (Versión Móvil)', description: 'Cálculo automatizado de sueldos y timbrado masivo.', price: 3550, image: '/images/logo-sirpos-movil.jpeg', badge: 'Popular', featured: true },
         { id: '4', sku: 'SFT-03', name: 'Emisor de Recibos de Nómina', description: 'Realización de recibos de nómina con timbrado fiscal.', price: 799, image: '/images/logo-nomina.jpeg' },
         { id: '5', sku: 'SFT-04', name: 'Software Pediatrico', description: 'Respaldos automatizados y monitoreo continuo.', price: 2599, image: '/images/logo-pediatrico.jpeg' },
         { id: '6', sku: 'SFT-05', name: 'ADMIN PDV Software de Punto de Venta', description: 'Respaldos automatizados y monitoreo continuo.', price: 1890, image: '/images/logo-admin.jpeg' },
@@ -49,6 +52,7 @@ export class ProductsCatalog {
       ]
     },
     {
+      anchor: 'paquetes',
       tag: 'Integraciones Completas',
       name: 'Paquetes',
       products: [
@@ -60,6 +64,7 @@ export class ProductsCatalog {
       ]
     },
     {
+      anchor: 'perifericos',
       tag: 'Hardware y Accesorios',
       name: 'Periféricos',
       products: [
@@ -92,8 +97,8 @@ export class ProductsCatalog {
   hasDetail(product: Product): boolean {
     return [
       'Facturación Electrónica',
-      'SIR POS: Software para Restaurante (Versión Escritorio)',
-      'SIR POS: Software para Restaurante (Versión Móvil)',
+      'SIR PDV: Software para Restaurante (Versión Escritorio)',
+      'SIR PDV: Software para Restaurante (Versión Móvil)',
       'Emisor de Recibos de Nómina',
       'Software Pediatrico',
       'ADMIN PDV Software de Punto de Venta',
@@ -103,8 +108,8 @@ export class ProductsCatalog {
   getProductSlug(product: Product): string {
     const slugs: Record<string, string> = {
       'Facturación Electrónica': 'facturacion-electronica',
-      'SIR POS: Software para Restaurante (Versión Escritorio)': 'restaurante-escritorio',
-      'SIR POS: Software para Restaurante (Versión Móvil)': 'restaurante-movil',
+      'SIR PDV: Software para Restaurante (Versión Escritorio)': 'restaurante-escritorio',
+      'SIR PDV: Software para Restaurante (Versión Móvil)': 'restaurante-movil',
       'Emisor de Recibos de Nómina': 'nomina',
       'Software Pediatrico': 'software-pediatrico',
       'ADMIN PDV Software de Punto de Venta': 'punto-de-venta',

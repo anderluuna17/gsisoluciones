@@ -50,7 +50,7 @@ export class ProductDetail {
       product: {
         id: '2',
         sku: 'SFT-02',
-        name: 'SIR POS: Software para Restaurante (Versión Escritorio)',
+        name: 'SIR PDV: Software para Restaurante (Versión Escritorio)',
         description: 'Sistema de punto de ventas para hostelería.',
         price: 2800,
         image: '/images/logo-sirpos-escritorio.jpeg',
@@ -84,7 +84,7 @@ export class ProductDetail {
       product: {
         id: '3',
         sku: 'SFT-03',
-        name: 'SIR POS: Software para Restaurante (Versión Móvil)',
+        name: 'SIR PDV: Software para Restaurante (Versión Móvil)',
         description: 'Sistema móvil de punto de ventas para hostelería.',
         price: 3550,
         image: '/images/logo-sirpos-movil.jpeg',
@@ -183,7 +183,7 @@ export class ProductDetail {
         image: '/images/logo-admin.jpeg',
         images: ['/images/logo-admin.jpeg', "/images/portada-admin.jpeg"],
       },
-      manufacturer: 'GSI Soluciones Integrales',
+      manufacturer: 'GSI Soluciones En Sistemas',
       description: 'Sistema práctico y fácil de utilizar para el control de pequeños y grandes comercios. Es totalmente adaptable y se instala en plataforma Windows.',
       features: [
         'Inventario y control de caja',
@@ -201,7 +201,7 @@ export class ProductDetail {
         'Instalación exclusiva en plataforma Windows',
         'Capacitación personalizada',
         'Sistema legalizado',
-        'Producto fabricado por GSI Soluciones Integrales',
+        'Producto fabricado por GSI Soluciones En Sistemas',
       ],
     },
   };

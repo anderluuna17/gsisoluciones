@@ -3,7 +3,7 @@
     <div class="catalog-container">
 
     <!-- Secciones de productos agrupadas por categoría -->
-    <article *ngFor="let cat of visibleCategories; let i = index" class="category-block">
+    <article *ngFor="let cat of visibleCategories; let i = index" class="category-block" [id]="cat.anchor">
       
       <!-- Encabezado de categoría -->
       <div class="category-header">

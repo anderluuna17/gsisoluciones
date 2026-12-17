@@ -13,3 +13,22 @@
 .faq-section { background: #fff; }.faq-list { border-top: 1px solid #dbe3ec; margin: 0 auto; max-width: 1240px; }.faq-item { border-bottom: 1px solid #dbe3ec; }.faq-question { align-items: center; background: transparent; border: 0; color: #111827; cursor: pointer; display: flex; font: inherit; font-size: 1rem; font-weight: 700; justify-content: space-between; padding: 1.3rem 0; text-align: left; width: 100%; }.faq-question strong { color: #0066cc; font-size: 1.4rem; font-weight: 400; }.faq-answer { color: #607084; line-height: 1.6; margin: -0.5rem 3rem 1.25rem 0; max-width: 700px; }
 @media (max-width: 1000px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }.support-section > .section-heading, .support-section > .product-grid, .support-section > .learning-grid, .support-section > .faq-list { max-width: 1240px; }
 @media (max-width: 700px) { .support-hero { display: block; min-height: auto; }.hero-index { margin-top: 3rem; }.section-heading { align-items: start; display: block; }.section-heading > p { margin-top: 1.25rem; }.product-grid, .learning-grid { grid-template-columns: 1fr; }.software-card { min-height: auto; }.software-card h3 { margin-top: 2rem; } }
+button.text-link { background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
+.text-link--muted { color: #94a3b8; }
+.software-card--selected { box-shadow: 0 0 0 2px #0066cc; }
+.tutorials-section { background: #fff; scroll-margin-top: 90px; }
+.tutorial-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 auto 2rem; max-width: 1240px; }
+.tutorial-tab { background: #f5f7fa; border: 1px solid #dbe3ec; border-radius: 999px; color: #111827; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700; padding: .6rem 1rem; }
+.tutorial-tab:hover { border-color: #0066cc; }
+.tutorial-tab--active { background: #0066cc; border-color: #0066cc; color: #fff; }
+.video-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); list-style: none; margin: 0 auto; max-width: 1240px; padding: 0; }
+.video-card { background: #f5f7fa; color: #111827; display: block; height: 100%; text-decoration: none; transition: transform .2s ease; }
+.video-card:hover { transform: translateY(-4px); }
+.video-thumb { aspect-ratio: 16 / 9; background: #111827; display: block; overflow: hidden; position: relative; }
+.video-thumb img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.video-play { align-items: center; background: #ffc107; border-radius: 50%; color: #111827; display: flex; font-size: .9rem; height: 3rem; justify-content: center; left: 50%; position: absolute; top: 50%; transform: translate(-50%, -50%); width: 3rem; }
+.video-info { display: block; padding: 1rem; }
+.video-info small { color: #607084; display: block; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.video-info strong { display: block; font-size: .92rem; line-height: 1.3; margin-top: .35rem; }
+.tutorials-empty { color: #607084; margin: 0 auto; max-width: 1240px; }
+.tutorials-empty a { color: #0066cc; font-weight: 700; }

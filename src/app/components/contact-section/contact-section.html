@@ -13,11 +13,11 @@
         </div>
         <div class="info-item">
           <span class="icon"></span>
-          <span>+52 272 134 8773</span>
+          <a [href]="whatsappUrl" target="_blank" rel="noopener">+52 272 134 8773 (WhatsApp)</a>
         </div>
         <div class="info-item">
           <span class="icon"></span>
-          <span>ventas&#64;gsisoluciones.com</span>
+          <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
         </div>
       </div>
 
@@ -46,5 +46,5 @@
 
 <!-- Footer de créditos -->
 <footer class="footer-bar">
-  <p>GSI Soluciones Integral - Todos los Derechos reservados.</p>
+  <p>GSI Soluciones En Sistemas - Todos los Derechos reservados.</p>
 </footer>

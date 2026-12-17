@@ -5,8 +5,8 @@
 			<h1>Encuentra el camino para seguir trabajando.</h1>
 			<p>Guías, tutoriales y atención directa para que aproveches cada herramienta de tus soluciones GSI.</p>
 			<div class="hero-actions">
-				<a class="button button--primary" href="https://www.youtube.com/@GSI_SistemasOne" target="_blank" rel="noopener">Ver tutoriales</a>
-				<a class="button button--outline" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+				<button type="button" class="button button--primary" (click)="selectProduct(selectedId())">Ver tutoriales</button>
+				<a class="button button--outline" [href]="whatsappUrl" target="_blank" rel="noopener">Hablar por WhatsApp</a>
 			</div>
 		</div>
 		<div class="hero-index" aria-label="Canales de soporte">
@@ -23,17 +23,52 @@
 		</div>
 		<div class="product-grid">
 			@for (product of products; track product.name) {
-				<article class="software-card" [class]="'software-card--' + product.accent">
+				<article class="software-card" [class]="'software-card software-card--' + product.accent" [class.software-card--selected]="product.id === selectedId()">
 					<span class="card-number">0{{ $index + 1 }}</span>
 					<h3>{{ product.name }}</h3>
 					<p>{{ product.description }}</p>
 					<ul>
 						@for (topic of product.topics; track topic) { <li><span aria-hidden="true">+</span>{{ topic }}</li> }
 					</ul>
-					<a routerLink="/store" class="text-link">Ver Tutorial <span aria-hidden="true">→</span></a>
+					@if (product.videos.length) {
+						<button type="button" class="text-link" (click)="selectProduct(product.id)">Ver tutoriales ({{ product.videos.length }}) <span aria-hidden="true">→</span></button>
+					} @else {
+						<span class="text-link text-link--muted">Tutoriales próximamente</span>
+					}
 				</article>
 			}
 		</div>
+	</section>
+
+	<section class="support-section tutorials-section" id="tutoriales">
+		<div class="section-heading">
+			<div><span class="eyebrow">Videotutoriales</span><h2>{{ selectedProduct.name }}</h2></div>
+			<p>Sigue los videos en orden para aprender a usar tu software paso a paso.</p>
+		</div>
+		<div class="tutorial-tabs" role="tablist" aria-label="Elige tu software">
+			@for (product of products; track product.id) {
+				@if (product.videos.length) {
+					<button type="button" role="tab" class="tutorial-tab" [class.tutorial-tab--active]="product.id === selectedId()" [attr.aria-selected]="product.id === selectedId()" (click)="selectedId.set(product.id)">{{ product.name }}</button>
+				}
+			}
+		</div>
+		@if (selectedProduct.videos.length) {
+			<ol class="video-grid">
+				@for (video of selectedProduct.videos; track video.youtubeId) {
+					<li>
+						<a class="video-card" [href]="videoUrl(video)" target="_blank" rel="noopener">
+							<span class="video-thumb">
+								<img [src]="thumbnailUrl(video)" [alt]="video.title" loading="lazy" />
+								<span class="video-play" aria-hidden="true">▶</span>
+							</span>
+							<span class="video-info"><small>Video {{ $index + 1 }}</small><strong>{{ video.title }}</strong></span>
+						</a>
+					</li>
+				}
+			</ol>
+		} @else {
+			<p class="tutorials-empty">Estamos preparando los tutoriales de este software. Mientras tanto visita nuestro <a [href]="youtubeChannel" target="_blank" rel="noopener">canal de YouTube</a>.</p>
+		}
 	</section>
 
 	<section class="support-section learning-section">
@@ -42,9 +77,9 @@
 			<p>Visita nuestro canal para encontrar demostraciones y tutoriales de las funciones más importantes.</p>
 		</div>
 		<div class="learning-grid">
-			<a class="learning-link learning-link--video" href="https://www.youtube.com/@GSI_SistemasOne" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true">▶</span><span><strong>Tutoriales en YouTube</strong><small>Guías visuales para comenzar</small></span><span aria-hidden="true">↗</span></a>
-			<a class="learning-link learning-link--whatsapp" target="_blank" rel="noopener"><span class="contact-icon" aria-hidden="true">WA</span><span><strong>Atención por WhatsApp</strong><small>Resuelve una duda con nuestro equipo</small></span><span aria-hidden="true">↗</span></a>
-			<a class="learning-link learning-link--email" ><span class="contact-icon" aria-hidden="true">@</span><span><strong>Escríbenos por correo</strong><small>ventas@gsisoluciones.com</small></span><span aria-hidden="true">↗</span></a>
+			<a class="learning-link learning-link--video" [href]="youtubeChannel" target="_blank" rel="noopener"><span class="play-icon" aria-hidden="true">▶</span><span><strong>Tutoriales en YouTube</strong><small>Guías visuales para comenzar</small></span><span aria-hidden="true">↗</span></a>
+			<a class="learning-link learning-link--whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener"><span class="contact-icon" aria-hidden="true">WA</span><span><strong>Atención por WhatsApp</strong><small>Resuelve una duda con nuestro equipo</small></span><span aria-hidden="true">↗</span></a>
+			<a class="learning-link learning-link--email" [href]="'mailto:' + contactEmail"><span class="contact-icon" aria-hidden="true">@</span><span><strong>Escríbenos por correo</strong><small>{{ contactEmail }}</small></span><span aria-hidden="true">↗</span></a>
 		</div>
 	</section>
 
