@@ -1,0 +1,283 @@
+:host {
+  display: block;
+}
+
+.catalog-section {
+  background: #f5f7fa;
+  color: #111827;
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 6vw, 6rem);
+}
+
+.catalog-layout {
+  align-items: start;
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  margin: 0 auto;
+  max-width: 1480px;
+}
+
+.catalog-layout--without-cart {
+  display: block;
+  max-width: 1240px;
+}
+
+.catalog-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+  min-width: 0;
+}
+
+/* Encabezados */
+.category-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid #dbe3ec;
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.section-label {
+  color: #0066cc;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  display: block;
+}
+
+.category-title {
+  font-family: var(--font-secondary, 'Montserrat', sans-serif);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1;
+  margin: 0;
+  color: #111827;
+}
+
+/* Cuadrícula de productos */
+.carousel-track {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Tarjeta individual */
+.product-card {
+  background: #fff;
+  border-top: 4px solid #dbe3ec;
+  box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100%;
+  padding: 1.5rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.product-card:hover {
+  border-top-color: #0066cc;
+  box-shadow: 0 14px 30px rgba(30, 41, 59, 0.12);
+  transform: translateY(-3px);
+}
+
+/* Variante destacada (usa amarillo institucional) */
+.product-card--featured {
+  border-top-color: #ffc107;
+}
+
+.card-media {
+  position: relative;
+  background: #f8fafc;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  border: 1px solid #edf2f7;
+  overflow: hidden;
+}
+
+.card-media img {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  padding: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.product-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: #0066cc;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 2px;
+}
+
+.product-sku {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #607084;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
+.product-name {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  color: #111827;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.product-desc {
+  color: #607084;
+  display: -webkit-box;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 0 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.card-view-hint {
+  align-items: center;
+  color: #0066cc;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 800;
+  gap: 0.35rem;
+  letter-spacing: 0.02em;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  text-decoration: none;
+}
+
+.card-view-hint:hover,
+.card-view-hint:focus-visible {
+  text-decoration: underline;
+}
+
+.card-view-hint span {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Footer de tarjeta y botón */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #edf2f7;
+  padding-top: 1rem;
+}
+
+.price-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.price-wrap .currency {
+  font-size: 0.7rem;
+  color: #607084;
+  font-weight: 600;
+}
+
+.price-wrap .price {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+  font-family: var(--font-secondary, 'Montserrat', sans-serif);
+}
+
+.btn-action {
+  background: #0066cc;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-action:hover,
+.btn-action:focus-visible {
+  background: #004f9e;
+}
+
+.btn-action:focus-visible {
+  outline: 3px solid rgba(0, 102, 204, 0.25);
+  outline-offset: 2px;
+}
+
+/* Responsividad */
+@media (max-width: 1024px) {
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .carousel-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .catalog-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .catalog-container {
+    width: 100%;
+  }
+
+  .carousel-track {
+    grid-template-columns: 1fr;
+  }
+  
+  .category-header {
+    align-items: center;
+  }
+
+  .category-title {
+    font-size: 1.8rem;
+  }
+
+  .detail-content {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-media {
+    min-height: 220px;
+  }
+
+  .detail-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .detail-footer .btn-action {
+    width: 100%;
+  }
+}
